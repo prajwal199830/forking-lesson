@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ovulation Calculator - Fertile Window & Period Calculator</title>
+<meta name="description" content="Calculate ovulation date, fertile window and next period date from last period and cycle length.">
+<meta name="keywords" content="ovulation calculator, fertile window calculator, period calculator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#c4b5fd;text-transform:uppercase;display:block;margin:14px 0 6px}
+input{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#1a1033;border:1px solid #4c1d95;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#c4b5fd;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:28px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #4c1d95;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Ovulation Calculator</h1>
+<p>Estimate fertile window and next period date.</p>
+<div class="card"><div class="grid"><div>
+<label>First Day of Last Period</label><input id="lmp" type="date">
+<label>Average Cycle Length Days</label><input id="cycle" type="number" value="28" min="21" max="45">
+<label>Period Length Days</label><input id="period" type="number" value="5" min="2" max="10">
+</div>
+<div class="result"><small>Estimated Ovulation</small><b id="ovulation">-</b>
+<table>
+<tr><td>Fertile Window</td><td id="fertile">-</td></tr>
+<tr><td>Most Fertile Days</td><td id="peak">-</td></tr>
+<tr><td>Next Period</td><td id="nextPeriod">-</td></tr>
+<tr><td>Period Ends Approx</td><td id="periodEnd">-</td></tr>
+<tr><td>Pregnancy Test Date</td><td id="testDate">-</td></tr>
+<tr><td>Next Cycle Ovulation</td><td id="nextOvulation">-</td></tr>
+</table></div></div></div>
+<h2>Important Note</h2>
+<p>Ovulation estimate assumes regular cycle and ovulation about 14 days before next period. It is not reliable for contraception. Irregular cycles, PCOS, stress and illness can shift ovulation.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+$('lmp').value=new Date().toISOString().slice(0,10);
+function fmt(d){return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});}
+function addDays(base,days){const d=new Date(base);d.setDate(d.getDate()+days);return d;}
+function calc(){
+ const lmp=new Date($('lmp').value);if(isNaN(lmp))return;
+ const cycle=+$('cycle').value||28;
+ const ovulation=addDays(lmp,cycle-14);
+ $('ovulation').textContent=ovulation.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+ $('fertile').textContent=fmt(addDays(ovulation,-5))+' to '+fmt(addDays(ovulation,1));
+ $('peak').textContent=fmt(addDays(ovulation,-2))+' to '+fmt(ovulation);
+ $('nextPeriod').textContent=fmt(addDays(lmp,cycle));
+ $('periodEnd').textContent=fmt(addDays(lmp,(+$('period').value||5)-1));
+ $('testDate').textContent=fmt(addDays(lmp,cycle));
+ $('nextOvulation').textContent=fmt(addDays(ovulation,cycle));
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
