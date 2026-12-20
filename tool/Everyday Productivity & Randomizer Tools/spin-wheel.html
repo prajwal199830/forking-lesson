@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin the Wheel - Random Name Picker Online</title>
+<meta name="description" content="Customizable spin wheel and random name picker for classroom, raffle, giveaway, team standup and decision making.">
+<meta name="keywords" content="spin the wheel, random name picker, wheel of names">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:1100px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:22px;margin-top:20px}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.wheel-wrap{position:relative;width:min(560px,92vw);margin:auto}
+.pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:42px;z-index:2;filter:drop-shadow(0 4px 6px #000)}
+canvas{width:100%;height:auto;border-radius:50%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px}
+label{font-size:12px;font-weight:800;color:#f9a8d4;text-transform:uppercase;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:260px;background:#262a35;color:#fff;border:1px solid #333;border-radius:14px;padding:14px;font-size:16px;line-height:1.7}
+button{border:0;padding:13px 18px;border-radius:12px;font-weight:900;cursor:pointer;background:#374151;color:#fff;width:100%;margin-top:12px}
+button.primary{background:#db2777;font-size:18px}
+.winner{text-align:center;font-size:30px;font-weight:900;margin:18px 0;min-height:42px;color:#f9a8d4}
+.history{line-height:1.9;color:#9aa0aa;margin-top:14px}
+.check{display:flex;gap:8px;align-items:center;margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>Spin-the-Wheel & Random Name Picker</h1>
+<p>One name per line. Perfect for classroom, raffle and standup.</p>
+<div class="grid">
+<div>
+<div class="wheel-wrap"><div class="pointer">▼</div><canvas id="wheel" width="700" height="700"></canvas></div>
+<div class="winner" id="winner">Ready to Spin?</div>
+<button class="primary" id="spinBtn">🎡 SPIN</button>
+</div>
+<div class="card">
+<label>Names / Options - One Per Line</label>
+<textarea id="names">Aarav
+Priya
+Rahul
+Sneha
+Amit
+Kavita
+Rohan
+Anjali</textarea>
+<label class="check"><input type="checkbox" id="removeWinner"> Remove winner after spin</label>
+<button id="shuffleBtn">Shuffle Names</button>
+<button id="sortBtn">Sort A-Z</button>
+<button id="clearHistoryBtn">Clear Winner History</button>
+<div class="history" id="history"></div>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const COLORS=['#ef4444','#f59e0b','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#f97316','#14b8a6','#eab308'];
+let rotation=0,spinning=false,winners=[];
+function getNames(){return $('names').value.split('\n').map(x=>x.trim()).filter(Boolean);}
+function draw(){
+ const names=getNames();if(!names.length)return;
+ const canvas=$('wheel'),ctx=canvas.getContext('2d');
+ const cx=350,cy=350,r=340,slice=Math.PI*2/names.length;
+ ctx.clearRect(0,0,700,700);
+ names.forEach((name,i)=>{
+  const start=rotation+i*slice;
+  ctx.beginPath();ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,r,start,start+slice);ctx.closePath();
+  ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(start+slice/2);
+  ctx.textAlign='right';ctx.fillStyle='#fff';
+  ctx.font='bold '+(names.length>14?20:28)+'px system-ui';
+  ctx.fillText(name.slice(0,18),r-22,10);ctx.restore();
+ });
+ ctx.beginPath();ctx.arc(cx,cy,58,0,Math.PI*2);
+ ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#ddd';ctx.stroke();
+ ctx.fillStyle='#111';ctx.font='900 24px system-ui';ctx.textAlign='center';
+ ctx.fillText('SPIN',cx,cy+8);
+}
+function spin(){
+ const names=getNames();
+ if(spinning||names.length<2)return;
+ spinning=true;$('winner').textContent='Spinning...';
+ const startRotation=rotation;
+ const extra=Math.PI*2*(6+Math.random()*4)+Math.random()*Math.PI*2;
+ const duration=5200,startTime=performance.now();
+ function animate(now){
+  const progress=Math.min(1,(now-startTime)/duration);
+  const ease=1-Math.pow(1-progress,4);
+  rotation=startRotation+extra*ease;draw();
+  if(progress<1)requestAnimationFrame(animate);
+  else{
+   spinning=false;
+   const slice=Math.PI*2/names.length;
+   let angle=(-Math.PI/2-rotation)%(Math.PI*2);
+   if(angle<0)angle+=Math.PI*2;
+   const winner=names[Math.floor(angle/slice)%names.length];
+   $('winner').textContent='🏆 '+winner;
+   winners.unshift(winner);
+   $('history').innerHTML='<b style="color:#fff">Winners:</b><br>'+winners.join('<br>');
+   if($('removeWinner').checked){
+    $('names').value=names.filter(n=>n!==winner).join('\n');draw();
+   }
+  }
+ }
+ requestAnimationFrame(animate);
+}
+$('spinBtn').onclick=spin;
+$('wheel').onclick=spin;
+$('names').addEventListener('input',draw);
+$('shuffleBtn').onclick=()=>{$('names').value=getNames().sort(()=>Math.random()-.5).join('\n');draw();};
+$('sortBtn').onclick=()=>{$('names').value=getNames().sort().join('\n');draw();};
+$('clearHistoryBtn').onclick=()=>{winners=[];$('history').innerHTML='';};
+draw();
+</script></body></html>
