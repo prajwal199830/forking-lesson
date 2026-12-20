@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo & Signature Resizer for UPSC, SSC, IBPS - Resize to KB and Pixel</title>
+<meta name="description" content="Resize photo and signature for UPSC, SSC, IBPS, banking and government forms to exact pixel dimensions and KB size online free.">
+<meta name="keywords" content="photo resizer for upsc, signature resizer, ssc photo size, ibps photo resize">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#93c5fd;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+button{border:0;padding:13px 18px;border-radius:10px;font-weight:800;cursor:pointer;background:#2563eb;color:#fff;width:100%;margin-top:16px}
+.result{background:#0a1a2a;border:1px solid #1e3a5f;border-radius:16px;padding:18px;text-align:center}
+.result img{max-width:100%;max-height:320px;background:#fff;border-radius:10px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}td{border-bottom:1px solid #1e3a5f;padding:8px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Photo & Signature Resizer</h1>
+<p>For UPSC, SSC, IBPS and government forms. Select preset or enter custom pixel and KB size.</p>
+<div class="card"><div class="grid"><div>
+<label>Upload Photo / Signature</label><input id="file" type="file" accept="image/*">
+<label>Exam Preset</label>
+<select id="preset">
+<option value="350,350,20,300">UPSC Photo - 350x350, 20-300 KB</option>
+<option value="350,350,20,300">UPSC Signature - 350x350, 20-300 KB</option>
+<option value="413,531,20,50">SSC Photo - 413x531, 20-50 KB</option>
+<option value="413,177,10,20">SSC Signature - 413x177, 10-20 KB</option>
+<option value="200,230,20,50">IBPS Photo - 200x230, 20-50 KB</option>
+<option value="140,60,10,20">IBPS Signature - 140x60, 10-20 KB</option>
+<option value="200,230,20,50">SBI Photo - 200x230, 20-50 KB</option>
+<option value="140,60,10,20">SBI Signature - 140x60, 10-20 KB</option>
+<option value="300,400,20,50">Custom Passport - 300x400</option>
+</select>
+<label>Width Pixel</label><input id="w" type="number" value="350">
+<label>Height Pixel</label><input id="h" type="number" value="350">
+<label>Min KB</label><input id="minKb" type="number" value="20">
+<label>Max KB</label><input id="maxKb" type="number" value="300">
+<button id="download" disabled>Download Resized JPG</button>
+</div>
+<div class="result">
+<img id="preview" alt="Preview">
+<table>
+<tr><td>Output Size</td><td id="outSize">-</td></tr>
+<tr><td>Output KB</td><td id="outKb">-</td></tr>
+<tr><td>Status</td><td id="status">Upload image</td></tr>
+</table></div></div></div>
+<h2>Photo Size Note</h2>
+<p>Always check latest notification for exact photo and signature size. This tool crops center, resizes to exact pixel and compresses JPG to target KB range.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let img=new Image(),blobUrl='';
+$('preset').onchange=function(){
+ const p=this.value.split(',');$('w').value=p[0];$('h').value=p[1];$('minKb').value=p[2];$('maxKb').value=p[3];process();
+};
+$('file').onchange=function(){
+ const f=this.files[0];if(!f)return;
+ img.onload=process;img.src=URL.createObjectURL(f);
+};
+['w','h','minKb','maxKb'].forEach(id=>$(id).addEventListener('input',process));
+function process(){
+ if(!img.src||!img.naturalWidth)return;
+ const w=+$('w').value||350,h=+$('h').value||350;
+ const minKb=+$('minKb').value||0,maxKb=+$('maxKb').value||50;
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+ const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+ ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+
+ let quality=0.92;
+ function tryQuality(){
+   canvas.toBlob(function(blob){
+     const kb=blob.size/1024;
+     if(kb>maxKb&&quality>0.08){quality-=0.04;tryQuality();return;}
+     if(blobUrl)URL.revokeObjectURL(blobUrl);
+     blobUrl=URL.createObjectURL(blob);
+     $('preview').src=blobUrl;
+     $('outSize').textContent=w+' x '+h+' px';
+     $('outKb').textContent=kb.toFixed(1)+' KB';
+     $('status').textContent=kb>=minKb&&kb<=maxKb?'✅ Within limit':kb<minKb?'Below min KB, accepted in most forms':'Above max KB';
+     $('download').disabled=false;
+   },'image/jpeg',quality);
+ }
+ tryQuality();
+}
+$('download').onclick=function(){
+ const a=document.createElement('a');a.href=blobUrl;a.download='resized-photo.jpg';a.click();
+};
+</script></body></html>
