@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dog Cat Age Calculator & Chocolate Toxicity Checker</title>
+<meta name="description" content="Convert dog and cat age to human years and estimate chocolate toxicity risk based on pet weight and chocolate type.">
+<meta name="keywords" content="dog age calculator, cat age calculator, chocolate toxicity dog">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tabs button{border:2px solid #262a35;background:#1a1d24;color:#fff;padding:11px 15px;border-radius:99px;font-weight:700;cursor:pointer}
+.tabs button.active{border-color:#f97316;background:#2a1505}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#fdba74;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{background:#2a1505;border:1px solid #7c2d12;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#fdba74;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:34px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #7c2d12;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+.alert{background:#450a0a;border:1px solid #991b1b;border-radius:14px;padding:16px;margin-top:16px;line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>Pet Age & Chocolate Toxicity Calculator</h1>
+<p>Dog, cat human age and chocolate risk estimate.</p>
+<div class="tabs">
+<button class="active" data-mode="age">🐶 Pet Age</button>
+<button data-mode="chocolate">🍫 Chocolate Toxicity</button>
+</div>
+<div class="card"><div class="grid"><div>
+<div id="ageInputs">
+<label>Pet Type</label>
+<select id="petType"><option value="dog">Dog</option><option value="cat">Cat</option></select>
+<label>Pet Age</label>
+<div class="row"><input id="petYears" type="number" value="3" placeholder="Years"><input id="petMonths" type="number" value="0" placeholder="Months"></div>
+<label>Dog Size</label>
+<select id="dogSize">
+<option value="small">Small Dog - Under 10 kg</option>
+<option value="medium" selected>Medium Dog - 10 to 25 kg</option>
+<option value="large">Large Dog - 25 to 45 kg</option>
+<option value="giant">Giant Dog - Above 45 kg</option>
+</select>
+</div>
+<div id="chocolateInputs" style="display:none">
+<label>Pet Weight kg</label><input id="petWeight" type="number" step="0.1" value="10">
+<label>Chocolate Type</label>
+<select id="chocolateType">
+<option value="2">White Chocolate</option>
+<option value="7" selected>Milk Chocolate</option>
+<option value="16">Dark Chocolate 50-60%</option>
+<option value="22">Dark Chocolate 70%+</option>
+<option value="28">Baking / Cooking Chocolate</option>
+<option value="30">Cocoa Powder</option>
+</select>
+<label>Amount Eaten Gram</label><input id="chocolateGram" type="number" value="50">
+<label>Time Since Eating</label>
+<select id="timeSince"><option>Under 1 hour</option><option>1 to 4 hours</option><option>Above 4 hours</option></select>
+</div>
+</div>
+<div class="result"><small id="resultLabel">Human Equivalent Age</small><b id="out">-</b>
+<table>
+<tr><td id="row1Label">-</td><td id="row1">-</td></tr>
+<tr><td id="row2Label">-</td><td id="row2">-</td></tr>
+<tr><td id="row3Label">-</td><td id="row3">-</td></tr>
+<tr><td id="row4Label">-</td><td id="row4">-</td></tr>
+</table></div>
+</div></div>
+<div class="alert"><b>Emergency Note:</b> If pet ate chocolate, do not wait for symptoms. Call veterinarian immediately and tell pet weight, chocolate type, amount and time. This calculator is estimate only, not medical advice.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='age';
+document.querySelectorAll('.tabs button').forEach(btn=>{
+ btn.onclick=function(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');mode=btn.dataset.mode;
+  $('ageInputs').style.display=mode==='age'?'block':'none';
+  $('chocolateInputs').style.display=mode==='chocolate'?'block':'none';
+  calc();
+ };
+});
+function setResult(label,out,rows){
+ $('resultLabel').textContent=label;$('out').textContent=out;
+ rows.forEach((row,i)=>{
+  $('row'+(i+1)+'Label').textContent=row[0];
+  $('row'+(i+1)).textContent=row[1];
+ });
+}
+function calc(){
+ if(mode==='age'){
+  const age=(+$('petYears').value||0)+(+$('petMonths').value||0)/12;
+  let human=0,stage='';
+  if($('petType').value==='cat'){
+   human=age<=1?age*15:age<=2?15+(age-1)*9:24+(age-2)*4;
+  }else{
+   const yearly={small:4,medium:5,large:6,giant:7}[$('dogSize').value];
+   human=age<=1?age*15:age<=2?15+(age-1)*9:24+(age-2)*yearly;
+  }
+  stage=human<18?'Young / Puppy-Kitten Stage':human<40?'Adult':human<60?'Mature Adult':'Senior Pet';
+  setResult('Human Equivalent Age',Math.round(human)+' Years',[
+   ['Pet Actual Age',age.toFixed(1)+' years'],
+   ['Life Stage',stage],
+   ['Old 7x Rule Would Say',Math.round(age*7)+' years - not accurate'],
+   ['Senior Vet Check',human>=60?'Every 6 months recommended':'Yearly checkup']
+  ]);
+ }else{
+  const weight=+$('petWeight').value||1;
+  const mgPerGram=+$('chocolateType').value;
+  const gram=+$('chocolateGram').value||0;
+  const totalMg=gram*mgPerGram;
+  const dose=totalMg/weight;
+  let risk='',action='';
+  if(dose<20){risk='Low Risk';action='Monitor, call vet for advice';}
+  else if(dose<40){risk='Mild Risk';action='Call vet now, vomiting/diarrhea possible';}
+  else if(dose<60){risk='Moderate Risk';action='Urgent vet visit needed';}
+  else{risk='Severe Risk 🚨';action='Emergency vet immediately';}
+  setResult('Toxicity Risk',risk,[
+   ['Theobromine Dose',dose.toFixed(1)+' mg/kg'],
+   ['Total Theobromine Approx',Math.round(totalMg)+' mg'],
+   ['Action',action],
+   ['Danger Starts Around','20 mg/kg, severe above 60 mg/kg']
+  ]);
+ }
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>

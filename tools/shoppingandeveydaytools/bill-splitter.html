@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bill Splitter & Tip Calculator - Discount After GST</title>
+<meta name="description" content="Split restaurant bill among friends, calculate tip, GST, stacked discount and final checkout price per person.">
+<meta name="keywords" content="bill splitter, tip calculator, discount after tax calculator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#86efac;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:15px}
+.person{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-bottom:8px}
+.result{background:#052e16;border:1px solid #166534;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#86efac;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:34px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #166534;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+button{border:0;background:#16a34a;color:#fff;padding:11px 15px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
+.split-list{line-height:2;margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>Tip, Bill Splitter & Discount Calculator</h1>
+<p>Equal split or uneven split based on what each person ordered.</p>
+<div class="card"><div class="grid"><div>
+<label>Total Bill Amount ₹ - Before Tax</label><input id="bill" type="number" value="2400">
+<label>Discount %</label><input id="discount" type="number" value="20">
+<label>Extra Coupon Discount %</label><input id="extraDiscount" type="number" value="0">
+<label>GST / Tax %</label>
+<select id="tax"><option value="0">0%</option><option value="5" selected>5% Restaurant GST</option><option value="12">12%</option><option value="18">18%</option><option value="28">28%</option></select>
+<label>Tip %</label>
+<select id="tip"><option value="0">No Tip</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option></select>
+<label>Number of People - Equal Split</label><input id="people" type="number" value="4">
+<label>Uneven Split - Name and Their Order ₹</label>
+<div id="persons"></div>
+<button id="addPerson">+ Add Person</button>
+</div>
+<div class="result"><small>Final Payable</small><b id="total">-</b>
+<table>
+<tr><td>After Discount</td><td id="afterDiscount">-</td></tr>
+<tr><td>GST / Tax Amount</td><td id="taxAmount">-</td></tr>
+<tr><td>Tip Amount</td><td id="tipAmount">-</td></tr>
+<tr><td>Per Person - Equal Split</td><td id="perPerson">-</td></tr>
+<tr><td>You Save</td><td id="save">-</td></tr>
+</table>
+<div class="split-list" id="unevenResult"></div>
+</div></div></div>
+<p>Discount is applied first, then GST, then tip on discounted amount. Restaurant service charge and tip are different, check bill before paying both.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function addPerson(name,amount){
+ const div=document.createElement('div');div.className='person';
+ div.innerHTML=`<input class="personName" value="${name}"><input class="personAmount" type="number" value="${amount}">`;
+ $('persons').appendChild(div);
+ div.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));
+}
+addPerson('Aarav',800);addPerson('Priya',600);addPerson('Rahul',1000);
+$('addPerson').onclick=()=>addPerson('Friend',500);
+function calc(){
+ const bill=+$('bill').value||0;
+ let afterDiscount=bill*(1-(+$('discount').value||0)/100);
+ afterDiscount*=1-(+$('extraDiscount').value||0)/100;
+ const tax=afterDiscount*(+$('tax').value)/100;
+ const tip=afterDiscount*(+$('tip').value)/100;
+ const total=afterDiscount+tax+tip;
+ const people=Math.max(1,+$('people').value||1);
+ $('total').textContent=fmt(total);
+ $('afterDiscount').textContent=fmt(afterDiscount);
+ $('taxAmount').textContent=fmt(tax);
+ $('tipAmount').textContent=fmt(tip);
+ $('perPerson').textContent=fmt(total/people);
+ $('save').textContent=fmt(bill-afterDiscount);
+ // Uneven split proportional to each person's order
+ const rows=[...document.querySelectorAll('.person')].map(row=>({
+  name:row.querySelector('.personName').value||'Friend',
+  amount:+row.querySelector('.personAmount').value||0
+ }));
+ const orderTotal=rows.reduce((sum,row)=>sum+row.amount,0);
+ $('unevenResult').innerHTML='<b>Uneven Split:</b><br>'+rows.map(row=>{
+  const share=orderTotal?total*row.amount/orderTotal:0;
+  return row.name+': <b>'+fmt(share)+'</b>';
+ }).join('<br>');
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
