@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baggage Weight Converter - KG to Pounds LBS Calculator for Flight</title>
+<meta name="description" content="Convert baggage weight kg to pounds, lbs to kg and check airline baggage allowance 15kg, 20kg, 23kg, 30kg excess fee.">
+<meta name="keywords" content="baggage weight converter, kg to lbs, 23 kg in pounds, luggage weight calculator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#5eead4;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#042f2e;border:1px solid #115e59;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#5eead4;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:34px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #115e59;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips button{border:1px solid #115e59;background:#042f2e;color:#5eead4;padding:8px 12px;border-radius:99px;cursor:pointer;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Baggage Weight Converter</h1>
+<p>KG to Pounds for flight baggage and excess weight check.</p>
+<div class="card"><div class="grid"><div>
+<label>Weight</label><input id="weight" type="number" value="23" step="0.1">
+<label>Unit</label>
+<select id="unit"><option value="kg">Kilograms - KG</option><option value="lb">Pounds - LBS</option><option value="g">Grams</option><option value="oz">Ounces</option></select>
+<div class="chips">
+<button data-kg="7">7 kg Cabin</button><button data-kg="15">15 kg</button>
+<button data-kg="20">20 kg</button><button data-kg="23">23 kg</button>
+<button data-kg="30">30 kg</button><button data-kg="32">32 kg</button>
+</div>
+<label>Airline Allowance kg</label>
+<select id="allowance">
+<option value="15">15 kg - Domestic Low Fare</option>
+<option value="20">20 kg - Domestic</option>
+<option value="23" selected>23 kg - International 1 Bag</option>
+<option value="30">30 kg - International</option>
+<option value="46">46 kg - 2 x 23 kg</option>
+<option value="7">7 kg - Cabin Bag</option>
+</select>
+<label>Excess Fee ₹ Per kg</label><input id="fee" type="number" value="600">
+</div>
+<div class="result"><small>Converted Weight</small><b id="out">-</b>
+<table>
+<tr><td>Kilograms</td><td id="kg">-</td></tr>
+<tr><td>Pounds</td><td id="lb">-</td></tr>
+<tr><td>Grams</td><td id="g">-</td></tr>
+<tr><td>Ounces</td><td id="oz">-</td></tr>
+<tr><td>Baggage Status</td><td id="status">-</td></tr>
+<tr><td>Excess Weight</td><td id="excess">-</td></tr>
+<tr><td>Excess Fee Approx</td><td id="excessFee">-</td></tr>
+</table></div></div></div>
+<h2>Common Baggage Weight</h2>
+<p>7 kg = 15.4 lbs cabin bag. 15 kg = 33.1 lbs. 20 kg = 44.1 lbs. 23 kg = 50.7 lbs international checked bag. 32 kg = 70.5 lbs maximum single bag limit in most airlines.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.chips button').forEach(function(b){
+ b.onclick=function(){$('weight').value=b.dataset.kg;$('unit').value='kg';calc();};
+});
+function calc(){
+ const w=+$('weight').value||0,unit=$('unit').value;
+ let kg=w;
+ if(unit==='lb')kg=w*0.453592;
+ if(unit==='g')kg=w/1000;
+ if(unit==='oz')kg=w*0.0283495;
+ const lb=kg*2.20462;
+ $('out').textContent=unit==='kg'?lb.toFixed(2)+' lbs':kg.toFixed(2)+' kg';
+ $('kg').textContent=kg.toFixed(2)+' kg';
+ $('lb').textContent=lb.toFixed(2)+' lbs';
+ $('g').textContent=Math.round(kg*1000).toLocaleString('en-IN')+' g';
+ $('oz').textContent=(kg*35.274).toFixed(1)+' oz';
+ const allowance=+$('allowance').value;
+ const excess=Math.max(0,kg-allowance);
+ $('status').textContent=excess>0?'❌ Over Limit':'✅ Within Limit';
+ $('excess').textContent=excess.toFixed(2)+' kg';
+ $('excessFee').textContent='₹'+Math.round(Math.ceil(excess)*(+$('fee').value||0)).toLocaleString('en-IN');
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
