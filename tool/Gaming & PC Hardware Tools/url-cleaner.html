@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URL Cleaner - Remove UTM Tracking & Check Redirect</title>
+<meta name="description" content="Remove UTM, fbclid, gclid tracking parameters from URL, decode messy links and check redirect destination safely.">
+<meta name="keywords" content="utm remover, url cleaner, redirect checker, remove tracking parameters">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+label{font-size:12px;font-weight:800;color:#86efac;text-transform:uppercase;display:block;margin:14px 0 6px}
+textarea,input{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:12px;padding:14px;font-size:15px;line-height:1.6}
+textarea{min-height:110px}
+.output{background:#052e16;border:1px solid #166534;border-radius:14px;padding:16px;word-break:break-all;line-height:1.7;margin-top:16px}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{border:0;background:#16a34a;color:#fff;padding:12px 15px;border-radius:10px;font-weight:800;cursor:pointer}
+button.secondary{background:#374151}
+table{width:100%;border-collapse:collapse;margin-top:16px}td{border-bottom:1px solid #262a35;padding:10px 4px;word-break:break-all}
+td:first-child{color:#9aa0aa;width:34%}
+.check{display:flex;gap:8px;align-items:center;margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>URL Redirect & UTM Stripper</h1>
+<p>Paste messy tracking link and get clean shareable URL.</p>
+<div class="card">
+<label>Messy URL</label>
+<textarea id="url">https://example.com/product?id=123&utm_source=facebook&utm_medium=cpc&utm_campaign=sale&fbclid=IwAR123&gclid=abc123&ref=share</textarea>
+<label class="check"><input type="checkbox" id="removeAllParams" style="width:auto"> Remove ALL parameters - keep only clean path</label>
+<label>Clean URL</label>
+<div class="output" id="cleanUrl">-</div>
+<div class="buttons">
+<button id="copyBtn">Copy Clean URL</button>
+<button class="secondary" id="openBtn">Open Clean URL</button>
+<button class="secondary" id="checkBtn">Check Redirect</button>
+</div>
+<table>
+<tr><td>Domain</td><td id="domain">-</td></tr>
+<tr><td>Parameters Removed</td><td id="removed">-</td></tr>
+<tr><td>Parameters Kept</td><td id="kept">-</td></tr>
+<tr><td>Characters Saved</td><td id="saved">-</td></tr>
+<tr><td>Redirect Check</td><td id="redirectResult">Not checked</td></tr>
+</table>
+</div>
+<p style="font-size:13px">Redirect check is limited by browser CORS security. Some sites block browser checking even when link is valid. Never enter password on unknown shortened link destination.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TRACKING=['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id',
+'fbclid','gclid','gclsrc','dclid','msclkid','twclid','li_fat_id','mc_cid','mc_eid',
+'igshid','ref','ref_src','source','campaign','_ga','yclid','rb_clickid','s_kwcid'];
+let cleanUrl='';
+function clean(){
+ let value=$('url').value.trim();
+ if(!value)return;
+ if(!/^https?:\/\//i.test(value))value='https://'+value;
+ try{
+  const url=new URL(value);
+  const removed=[],kept=[];
+  [...url.searchParams.keys()].forEach(key=>{
+   if($('removeAllParams').checked||TRACKING.includes(key.toLowerCase())){
+    removed.push(key);url.searchParams.delete(key);
+   }else kept.push(key+'='+url.searchParams.get(key));
+  });
+  // Decode common redirect parameters like ?url=, ?redirect=, ?u=
+  const redirectParam=['url','redirect','redirect_url','target','u','destination']
+   .find(key=>url.searchParams.get(key)&&/^https?:\/\//i.test(url.searchParams.get(key)));
+  cleanUrl=url.toString();
+  $('cleanUrl').textContent=cleanUrl;
+  $('domain').textContent=url.hostname;
+  $('removed').textContent=removed.length?removed.join(', '):'None';
+  $('kept').textContent=kept.length?kept.join(', '):'None';
+  $('saved').textContent=Math.max(0,value.length-cleanUrl.length)+' characters';
+  if(redirectParam){
+   $('redirectResult').textContent='Embedded redirect found: '+url.searchParams.get(redirectParam);
+  }
+ }catch(e){
+  $('cleanUrl').textContent='❌ Invalid URL';
+  cleanUrl='';
+ }
+}
+$('url').addEventListener('input',clean);
+$('removeAllParams').addEventListener('change',clean);
+$('copyBtn').onclick=async function(){
+ await navigator.clipboard.writeText(cleanUrl);
+ this.textContent='Copied ✅';setTimeout(()=>this.textContent='Copy Clean URL',1400);
+};
+$('openBtn').onclick=()=>{if(cleanUrl)window.open(cleanUrl,'_blank');};
+$('checkBtn').onclick=async function(){
+ if(!cleanUrl)return;
+ $('redirectResult').textContent='Checking...';
+ try{
+  const response=await fetch(cleanUrl,{method:'HEAD',redirect:'follow'});
+  $('redirectResult').textContent=response.redirected?
+   'Redirected to: '+response.url:'No redirect detected. Status '+response.status;
+ }catch(e){
+  try{
+   await fetch(cleanUrl,{method:'GET',mode:'no-cors',redirect:'follow'});
+   $('redirectResult').textContent='Link reachable, but destination hidden by browser CORS. Open carefully to verify.';
+  }catch(err){
+   $('redirectResult').textContent='Could not check. Site may block browser request or link is dead.';
+  }
+ }
+};
+clean();
+</script></body></html>
