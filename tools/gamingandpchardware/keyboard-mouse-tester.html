@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keyboard & Mouse Tester - Key, Click, Scroll & Polling Test</title>
+<meta name="description" content="Test keyboard keys, mouse double click issue, scroll wheel, CPS and mouse polling rate online.">
+<meta name="keywords" content="keyboard tester, mouse tester, double click test, polling rate test">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:1100px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.keyboard{display:grid;grid-template-columns:repeat(15,1fr);gap:6px}
+@media(max-width:800px){.keyboard{grid-template-columns:repeat(10,1fr)}}
+.key{background:#262a35;border:1px solid #3a3f4d;border-bottom:4px solid #111;border-radius:9px;padding:13px 4px;text-align:center;font-size:13px;font-weight:700;min-height:48px}
+.key.active{background:#2563eb;transform:translateY(2px)}
+.key.done{background:#14532d;border-color:#22c55e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.mouse-area{height:260px;background:#0f1115;border:2px dashed #374151;border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;user-select:none;cursor:pointer;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.stat{background:#0f1115;border:1px solid #262a35;border-radius:14px;padding:14px;text-align:center}
+.stat small{color:#93c5fd;font-weight:800;text-transform:uppercase}.stat b{display:block;font-size:24px;margin-top:5px}
+.log{line-height:1.9;margin-top:14px;color:#93c5fd;min-height:90px}
+button{border:0;background:#374151;color:#fff;padding:11px 15px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:12px}
+</style></head><body><div class="wrap">
+<h1>Keyboard & Mouse Tester</h1>
+<p>Press every key. Green means key is working.</p>
+<div class="card">
+<div class="keyboard" id="keyboard"></div>
+<div class="stats">
+<div class="stat"><small>Last Key</small><b id="lastKey">-</b></div>
+<div class="stat"><small>Keys Tested</small><b id="tested">0</b></div>
+<div class="stat"><small>Key Code</small><b id="keyCode">-</b></div>
+</div>
+<button id="resetKeyboard">Reset Keyboard</button>
+</div>
+<div class="grid">
+<div class="card">
+<h2>Mouse Click & Scroll Test</h2>
+<div class="mouse-area" id="mouseArea">Click, double click,<br>right click and scroll here</div>
+<div class="stats">
+<div class="stat"><small>Total Clicks</small><b id="clicks">0</b></div>
+<div class="stat"><small>CPS</small><b id="cps">0</b></div>
+<div class="stat"><small>Scroll Count</small><b id="scrolls">0</b></div>
+</div>
+<div class="log" id="mouseLog"></div>
+</div>
+<div class="card">
+<h2>Mouse Polling Rate Test</h2>
+<p>Move mouse fast in circles inside box.</p>
+<div class="mouse-area" id="pollArea">Move mouse here fast</div>
+<div class="stats">
+<div class="stat"><small>Polling Rate</small><b id="polling">0 Hz</b></div>
+<div class="stat"><small>Max Polling</small><b id="maxPolling">0 Hz</b></div>
+<div class="stat"><small>Mouse Position</small><b id="position">-</b></div>
+</div>
+<p style="font-size:13px;margin-top:12px">Browser polling result is approximate. 125Hz, 500Hz and 1000Hz are common mouse rates.</p>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEYS=['Esc','1','2','3','4','5','6','7','8','9','0','-','=','Backspace',
+'Tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\',
+'CapsLock','A','S','D','F','G','H','J','K','L',';',"'",'Enter',
+'Shift','Z','X','C','V','B','N','M',',','.','/','Shift',
+'Control','Alt',' ','Alt','Control','ArrowLeft','ArrowUp','ArrowDown','ArrowRight'];
+const tested=new Set();
+$('keyboard').innerHTML=KEYS.map(key=>{
+ const label=key===' '?'Space':key;
+ return `<div class="key" data-key="${key.toLowerCase()}">${label}</div>`;
+}).join('');
+window.addEventListener('keydown',function(e){
+ if(['Tab',' ','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
+ const key=e.key.toLowerCase();
+ tested.add(key+e.code);
+ $('lastKey').textContent=e.key===' '?'Space':e.key;
+ $('keyCode').textContent=e.code;
+ $('tested').textContent=tested.size;
+ document.querySelectorAll('.key').forEach(el=>{
+  if(el.dataset.key===key){el.classList.add('active','done');}
+ });
+});
+window.addEventListener('keyup',function(e){
+ document.querySelectorAll('.key').forEach(el=>{
+  if(el.dataset.key===e.key.toLowerCase())el.classList.remove('active');
+ });
+});
+$('resetKeyboard').onclick=function(){
+ tested.clear();$('tested').textContent=0;
+ document.querySelectorAll('.key').forEach(el=>el.classList.remove('done','active'));
+};
+let clicks=0,scrolls=0,clickTimes=[],lastClickTime=0;
+function logMouse(text){
+ $('mouseLog').innerHTML=text+'<br>'+$('mouseLog').innerHTML.split('<br>').slice(0,4).join('<br>');
+}
+$('mouseArea').addEventListener('mousedown',function(e){
+ e.preventDefault();clicks++;$('clicks').textContent=clicks;
+ const now=performance.now();clickTimes.push(now);
+ clickTimes=clickTimes.filter(t=>now-t<1000);
+ $('cps').textContent=clickTimes.length;
+ const button=e.button===0?'Left':e.button===1?'Middle / Wheel':e.button===2?'Right':'Button '+e.button;
+ const gap=lastClickTime?Math.round(now-lastClickTime):0;
+ logMouse(button+' click'+(gap&&gap<80?' ⚠️ Very fast double click '+gap+'ms - possible switch issue':''));
+ lastClickTime=now;
+});
+$('mouseArea').addEventListener('contextmenu',e=>e.preventDefault());
+$('mouseArea').addEventListener('wheel',function(e){
+ e.preventDefault();scrolls++;$('scrolls').textContent=scrolls;
+ logMouse(e.deltaY>0?'Scroll Down ↓':'Scroll Up ↑');
+},{passive:false});
+let moveTimes=[],maxPolling=0;
+$('pollArea').addEventListener('mousemove',function(e){
+ const now=performance.now();moveTimes.push(now);
+ moveTimes=moveTimes.filter(t=>now-t<1000);
+ const rate=moveTimes.length;
+ $('polling').textContent=rate+' Hz';
+ if(rate>maxPolling){maxPolling=rate;$('maxPolling').textContent=maxPolling+' Hz';}
+ const rect=this.getBoundingClientRect();
+ $('position').textContent=Math.round(e.clientX-rect.left)+', '+Math.round(e.clientY-rect.top);
+});
+</script></body></html>

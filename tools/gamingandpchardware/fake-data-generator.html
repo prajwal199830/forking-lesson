@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fake Data Generator - Dummy Name, Address & Lorem Ipsum</title>
+<meta name="description" content="Generate realistic dummy names, emails, addresses, phone numbers, test credit card numbers and lorem ipsum placeholder text for developers.">
+<meta name="keywords" content="fake data generator, dummy data, lorem ipsum generator, test credit card">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#c4b5fd;text-transform:uppercase;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:15px}
+textarea{min-height:220px;line-height:1.7;font-family:monospace}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button{border:0;background:#7c3aed;color:#fff;padding:12px 16px;border-radius:10px;font-weight:800;cursor:pointer}
+button.secondary{background:#374151}
+</style></head><body><div class="wrap">
+<h1>Fake Data & Lorem Ipsum Generator</h1>
+<p>Dummy data for testing forms, apps and designs. Do not use for real signup or fraud.</p>
+<div class="card">
+<div class="grid">
+<div><label>Data Type</label>
+<select id="type">
+<option value="person">Fake Person Profile</option>
+<option value="lorem">Lorem Ipsum</option>
+<option value="card">Test Credit Card - Luhn Valid</option>
+<option value="company">Fake Company</option>
+<option value="json">JSON User Data</option>
+</select></div>
+<div><label>How Many / Paragraphs</label><input id="count" type="number" value="3" min="1" max="50"></div>
+</div>
+<textarea id="output" style="margin-top:16px"></textarea>
+<div class="buttons">
+<button id="generateBtn">↻ Generate New</button>
+<button class="secondary" id="copyBtn">Copy Data</button>
+<button class="secondary" id="downloadBtn">Download .txt</button>
+</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const FIRST=['Aarav','Priya','Rahul','Sneha','Amit','Kavita','Rohan','Anjali','James','Emma','Liam','Olivia','Noah','Ava'];
+const LAST=['Sharma','Patel','Kumar','Singh','Gupta','Mehta','Smith','Johnson','Brown','Taylor','Wilson','Davies'];
+const CITIES=[['Mumbai','Maharashtra','400001'],['Delhi','Delhi','110001'],['Bengaluru','Karnataka','560001'],['Pune','Maharashtra','411001'],['Hyderabad','Telangana','500001'],['Chennai','Tamil Nadu','600001']];
+const STREETS=['MG Road','Station Road','Lake View Street','Green Park Avenue','Main Market Road','College Road'];
+const COMPANIES=['TechNova','CloudKart','PixelWorks','DataBridge','BrightLabs','NextGen Solutions','UrbanNest','FinEdge'];
+const LOREM='Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+function person(){
+ const first=pick(FIRST),last=pick(LAST),city=pick(CITIES);
+ const username=(first+'.'+last+rand(10,999)).toLowerCase();
+ return {
+  name:first+' '+last,username:username,
+  email:username+'@example.com',
+  phone:'+91 '+rand(70000,99999)+' '+rand(10000,99999),
+  address:rand(1,999)+', '+pick(STREETS)+', '+city[0]+', '+city[1]+' - '+city[2],
+  dob:rand(1985,2005)+'-'+String(rand(1,12)).padStart(2,'0')+'-'+String(rand(1,28)).padStart(2,'0'),
+  company:pick(COMPANIES)
+ };
+}
+function luhnCard(prefix,length){
+ let digits=prefix.split('').map(Number);
+ while(digits.length<length-1)digits.push(rand(0,9));
+ let sum=0;
+ for(let i=0;i<digits.length;i++){
+  let d=digits[digits.length-1-i];
+  if(i%2===0){d*=2;if(d>9)d-=9;}
+  sum+=d;
+ }
+ digits.push((10-sum%10)%10);
+ return digits.join('').replace(/(.{4})/g,'$1 ').trim();
+}
+function generate(){
+ const type=$('type').value,count=Math.min(50,Math.max(1,+$('count').value||1));
+ let out='';
+ if(type==='person'){
+  for(let i=0;i<count;i++){
+   const p=person();
+   out+=`Name: ${p.name}\nUsername: ${p.username}\nEmail: ${p.email}\nPhone: ${p.phone}\nAddress: ${p.address}\nDOB: ${p.dob}\nCompany: ${p.company}\n\n`;
+  }
+ }
+ if(type==='lorem')out=Array(count).fill(LOREM).join('\n\n');
+ if(type==='card'){
+  for(let i=0;i<count;i++){
+   out+=`TEST CARD ONLY - DO NOT USE FOR PAYMENT\nVisa Test: ${luhnCard('411111',16)}\nMastercard Test: ${luhnCard('555555',16)}\nAmex Test: ${luhnCard('378282',15)}\nExpiry: ${String(rand(1,12)).padStart(2,'0')}/${rand(27,32)}\nCVV: ${rand(100,999)}\n\n`;
+  }
+ }
+ if(type==='company'){
+  for(let i=0;i<count;i++){
+   const city=pick(CITIES),name=pick(COMPANIES);
+   out+=`Company: ${name}\nEmail: contact@${name.toLowerCase().replace(/[^a-z]/g,'')}.example.com\nPhone: +91 ${rand(70000,99999)} ${rand(10000,99999)}\nAddress: ${rand(1,200)}, ${pick(STREETS)}, ${city[0]} - ${city[2]}\nGSTIN Format Example: ${rand(10,37)}ABCDE${rand(1000,9999)}F1Z5\n\n`;
+  }
+ }
+ if(type==='json'){
+  out=JSON.stringify(Array.from({length:count},()=>person()),null,2);
+ }
+ $('output').value=out.trim();
+}
+$('generateBtn').onclick=generate;
+$('type').onchange=generate;$('count').oninput=generate;
+$('copyBtn').onclick=async function(){
+ await navigator.clipboard.writeText($('output').value);
+ this.textContent='Copied ✅';setTimeout(()=>this.textContent='Copy Data',1400);
+};
+$('downloadBtn').onclick=function(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([$('output').value],{type:'text/plain'}));
+ a.download='fake-data.txt';a.click();
+};
+generate();
+</script></body></html>
