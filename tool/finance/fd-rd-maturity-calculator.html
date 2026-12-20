@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FD RD Maturity Calculator - Fixed Deposit & Recurring Deposit Calculator</title>
+<meta name="description" content="Free FD and RD maturity calculator. Calculate fixed deposit maturity, recurring deposit maturity, interest earned and total invested amount.">
+<meta name="keywords" content="fd calculator, rd calculator, fd maturity calculator, rd maturity calculator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#5eead4;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#042f2e;border:1px solid #115e59;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#5eead4;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:32px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #115e59;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>FD / RD Maturity Calculator</h1>
+<p>FD for one-time deposit, RD for monthly deposit.</p>
+<div class="card"><div class="grid"><div>
+<label>Type</label><select id="type"><option value="fd">FD - One Time</option><option value="rd">RD - Monthly</option></select>
+<label id="amtLabel">Deposit Amount ₹</label><input id="amt" type="number" value="100000">
+<label>Interest % / Year</label><input id="rate" type="number" value="7" step="0.1">
+<label>Time Years</label><input id="yrs" type="number" value="5" step="0.5">
+<label>Compounding</label><select id="comp"><option value="4">Quarterly</option><option value="12">Monthly</option><option value="2">Half Yearly</option><option value="1">Yearly</option></select>
+</div><div class="result"><small>Maturity Value</small><b id="out">-</b>
+<table>
+<tr><td>Total Invested</td><td id="inv">-</td></tr>
+<tr><td>Interest Earned</td><td id="interest">-</td></tr>
+<tr><td>Effective Return</td><td id="eff">-</td></tr>
+</table></div></div></div>
+<h2>FD vs RD</h2>
+<p>FD is one-time lump sum deposit. RD is monthly installment deposit. In India, most banks compound FD and RD interest quarterly.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function calc(){
+ let type=$('type').value,amt=+$('amt').value||0,rate=(+$('rate').value||0)/100,yrs=+$('yrs').value||0,n=+$('comp').value;
+ $('amtLabel').textContent=type==='rd'?'Monthly Deposit ₹':'Deposit Amount ₹';
+ let invested,maturity;
+ if(type==='fd'){invested=amt;maturity=amt*Math.pow(1+rate/n,n*yrs);}
+ else{
+   let months=Math.round(yrs*12);invested=amt*months;maturity=0;
+   for(let m=1;m<=months;m++){maturity+=amt*Math.pow(1+rate/n,n*((months-m+1)/12));}
+ }
+ $('out').textContent=fmt(maturity);$('inv').textContent=fmt(invested);
+ $('interest').textContent=fmt(maturity-invested);
+ $('eff').textContent=invested?((maturity/invested-1)*100).toFixed(2)+'%':'-';
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
