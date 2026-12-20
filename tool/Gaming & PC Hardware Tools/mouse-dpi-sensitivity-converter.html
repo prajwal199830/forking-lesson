@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mouse DPI & eDPI Sensitivity Converter - Valorant CS2 BGMI</title>
+<meta name="description" content="Convert mouse sensitivity between Valorant, CS2, BGMI, Apex, Fortnite. Calculate eDPI and cm/360 from DPI and in-game sensitivity.">
+<meta name="keywords" content="edpi calculator, sensitivity converter, valorant to cs2 sensitivity, dpi calculator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#fca5a5;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#2a0a0a;border:1px solid #7f1d1d;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#fca5a5;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:36px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #7f1d1d;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Mouse DPI / eDPI Sensitivity Converter</h1>
+<p>Convert sensitivity between games and calculate eDPI, cm/360.</p>
+<div class="card"><div class="grid"><div>
+<label>From Game</label>
+<select id="fromGame">
+<option value="valorant">Valorant</option>
+<option value="cs2">CS2 / CSGO</option>
+<option value="apex">Apex Legends</option>
+<option value="fortnite">Fortnite - %</option>
+<option value="bgmi">BGMI / PUBG Mobile - Approx</option>
+<option value="overwatch">Overwatch 2</option>
+</select>
+<label>Mouse DPI</label>
+<select id="dpi">
+<option value="400">400 DPI</option><option value="800" selected>800 DPI</option>
+<option value="1000">1000 DPI</option><option value="1200">1200 DPI</option>
+<option value="1600">1600 DPI</option>
+</select>
+<label>Custom DPI</label><input id="customDpi" type="number" placeholder="Optional">
+<label>In-Game Sensitivity</label><input id="sens" type="number" value="0.35" step="0.01">
+<label>New DPI - If Changing Mouse DPI</label><input id="newDpi" type="number" value="1600">
+</div>
+<div class="result"><small>Your eDPI</small><b id="edpi">-</b>
+<table>
+<tr><td>cm / 360 Turn</td><td id="cm360">-</td></tr>
+<tr><td>Valorant Sens</td><td id="valorant">-</td></tr>
+<tr><td>CS2 Sens</td><td id="cs2">-</td></tr>
+<tr><td>Apex Sens</td><td id="apex">-</td></tr>
+<tr><td>Fortnite Sens %</td><td id="fortnite">-</td></tr>
+<tr><td>Overwatch 2 Sens</td><td id="overwatch">-</td></tr>
+<tr><td>BGMI Camera Sens Approx</td><td id="bgmi">-</td></tr>
+<tr><td>Same Feel at New DPI</td><td id="newSens">-</td></tr>
+<tr><td>Sensitivity Type</td><td id="type">-</td></tr>
+</table></div></div></div>
+<h2>eDPI Note</h2>
+<p>eDPI = DPI x In-game sensitivity. Valorant pro eDPI is mostly 200 to 400. CS2 pro eDPI is mostly 700 to 1100 because CS2 sensitivity scale is about 3.18x Valorant. BGMI mobile sensitivity cannot convert exactly from PC, value shown is starting point only.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+// Yaw values: degrees per mouse count at sens 1
+const YAW={valorant:0.07,cs2:0.022,apex:0.022,overwatch:0.0066,fortnite:0.005,bgmi:0.07};
+function calc(){
+ const dpi=+$('customDpi').value||+$('dpi').value;
+ const sens=+$('sens').value||0;
+ const from=$('fromGame').value;
+ // Convert everything to Valorant equivalent first
+ let valorantSens;
+ if(from==='valorant')valorantSens=sens;
+ else if(from==='cs2'||from==='apex')valorantSens=sens/3.18;
+ else if(from==='overwatch')valorantSens=sens/10.6;
+ else if(from==='fortnite')valorantSens=sens*0.07;
+ else valorantSens=sens/100; // BGMI approx 35 -> 0.35
+ const edpi=dpi*valorantSens;
+ const cm360=edpi?360/(edpi*0.07)*2.54:0;
+ $('edpi').textContent=Math.round(edpi);
+ $('cm360').textContent=cm360.toFixed(1)+' cm';
+ $('valorant').textContent=valorantSens.toFixed(3);
+ $('cs2').textContent=(valorantSens*3.18).toFixed(3);
+ $('apex').textContent=(valorantSens*3.18).toFixed(3);
+ $('fortnite').textContent=(valorantSens/0.07).toFixed(1)+'%';
+ $('overwatch').textContent=(valorantSens*10.6).toFixed(2);
+ $('bgmi').textContent=Math.round(valorantSens*100)+' approx';
+ const newDpi=+$('newDpi').value||dpi;
+ $('newSens').textContent=(sens*dpi/newDpi).toFixed(3)+' at '+newDpi+' DPI';
+ $('type').textContent=edpi<200?'Very Low':edpi<350?'Low - Pro Range':edpi<500?'Medium':'High';
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
