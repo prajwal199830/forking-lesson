@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thumbnail Resizer & Aspect Ratio Calculator - YouTube Instagram</title>
+<meta name="description" content="Resize image for YouTube thumbnail 1280x720, Instagram post, Reels cover, profile picture and calculate aspect ratio.">
+<meta name="keywords" content="thumbnail resizer, aspect ratio calculator, youtube thumbnail size, image resizer">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#5eead4;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:15px}
+button{border:0;padding:13px 18px;border-radius:10px;font-weight:800;cursor:pointer;background:#0d9488;color:#fff;width:100%;margin-top:16px}
+.preview{background:#000;border:1px solid #262a35;border-radius:16px;overflow:hidden;text-align:center}
+.preview img{width:100%;display:block}
+table{width:100%;border-collapse:collapse;margin-top:14px}td{border-bottom:1px solid #262a35;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Aspect Ratio & Thumbnail Resizer</h1>
+<p>Resize for YouTube, Instagram, Reels and profile picture.</p>
+<div class="card"><div class="grid"><div>
+<label>Upload Image</label><input id="file" type="file" accept="image/*">
+<label>Preset Size</label>
+<select id="preset">
+<option value="1280,720">YouTube Thumbnail - 1280x720, 16:9</option>
+<option value="1080,1080">Instagram Post Square - 1080x1080, 1:1</option>
+<option value="1080,1350">Instagram Portrait - 1080x1350, 4:5</option>
+<option value="1080,1920">Reels / Shorts Cover - 1080x1920, 9:16</option>
+<option value="1080,566">Instagram Landscape - 1080x566</option>
+<option value="800,800">Profile Picture - 800x800</option>
+<option value="2560,1440">YouTube Banner - 2560x1440</option>
+<option value="1200,630">Facebook / OG Image - 1200x630</option>
+<option value="1000,1500">Pinterest Pin - 1000x1500, 2:3</option>
+</select>
+<label>Width px</label><input id="width" type="number" value="1280">
+<label>Height px</label><input id="height" type="number" value="720">
+<label>Resize Mode</label>
+<select id="mode">
+<option value="cover">Crop to Fill - No Black Bars</option>
+<option value="contain">Fit Full Image - Blur / Color Bars</option>
+<option value="stretch">Stretch - Distort</option>
+</select>
+<label>Background Color - Fit Mode</label><input id="bg" type="color" value="#000000">
+<label>Format</label>
+<select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WEBP</option></select>
+<button id="download" disabled>Download Resized Image</button>
+</div>
+<div>
+<div class="preview"><img id="preview" src="https://picsum.photos/1280/720" alt="Preview"></div>
+<table>
+<tr><td>Original Size</td><td id="orig">-</td></tr>
+<tr><td>Output Size</td><td id="outSize">1280 x 720</td></tr>
+<tr><td>Aspect Ratio</td><td id="ratio">16:9</td></tr>
+<tr><td>Output File Size</td><td id="fileSize">-</td></tr>
+</table>
+</div></div></div>
+<h2>Common Aspect Ratio</h2>
+<p>16:9 YouTube video and thumbnail, 9:16 Reels and Shorts, 1:1 square post, 4:5 Instagram portrait post takes maximum feed space.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let img=new Image(),blobUrl='';
+img.crossOrigin='anonymous';
+img.onload=process;
+img.src='https://picsum.photos/1280/720';
+$('preset').onchange=function(){
+ const p=this.value.split(',');$('width').value=p[0];$('height').value=p[1];process();
+};
+$('file').onchange=function(){
+ const f=this.files[0];if(!f)return;
+ img=new Image();img.onload=process;img.src=URL.createObjectURL(f);
+};
+['width','height','mode','bg','format'].forEach(id=>$(id).addEventListener('input',process));
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function process(){
+ if(!img.naturalWidth)return;
+ const w=+$('width').value||1280,h=+$('height').value||720;
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,w,h);
+ if($('mode').value==='stretch'){
+   ctx.drawImage(img,0,0,w,h);
+ }else{
+   const scale=$('mode').value==='cover'
+     ?Math.max(w/img.naturalWidth,h/img.naturalHeight)
+     :Math.min(w/img.naturalWidth,h/img.naturalHeight);
+   const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+   ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+ }
+ canvas.toBlob(function(blob){
+   if(!blob)return;
+   if(blobUrl)URL.revokeObjectURL(blobUrl);
+   blobUrl=URL.createObjectURL(blob);
+   $('preview').src=blobUrl;
+   $('download').disabled=false;
+   $('fileSize').textContent=(blob.size/1024).toFixed(1)+' KB';
+ },$('format').value,0.92);
+ $('orig').textContent=img.naturalWidth+' x '+img.naturalHeight;
+ $('outSize').textContent=w+' x '+h;
+ const g=gcd(w,h);
+ $('ratio').textContent=(w/g)+':'+(h/g)+' ('+(w/h).toFixed(2)+')';
+}
+$('download').onclick=function(){
+ const ext=$('format').value.split('/')[1].replace('jpeg','jpg');
+ const a=document.createElement('a');a.href=blobUrl;
+ a.download='resized-'+$('width').value+'x'+$('height').value+'.'+ext;a.click();
+};
+</script></body></html>
