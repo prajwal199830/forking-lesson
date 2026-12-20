@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWT Token Decoder Online - Decode Header Payload Expiry</title>
+<meta name="description" content="Decode JWT token header and payload online, check expiry, issued at, algorithm and claims. Token is not sent to server.">
+<meta name="keywords" content="jwt decoder, jwt token decoder, decode jwt online">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+textarea{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:12px;padding:14px;font-size:14px;min-height:120px;word-break:break-all}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+pre{background:#0a1a2a;border:1px solid #1e3a5f;border-radius:14px;padding:16px;overflow:auto;line-height:1.7;font-size:14px;min-height:180px}
+h3{color:#93c5fd;margin:18px 0 8px}
+button{border:0;padding:12px 16px;border-radius:10px;font-weight:800;cursor:pointer;background:#2563eb;color:#fff;margin:12px 8px 0 0}
+table{width:100%;border-collapse:collapse;margin-top:12px}td{border-bottom:1px solid #262a35;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>JWT Token Decoder</h1>
+<p>Paste JWT token. Decoding happens in browser only, signature is not verified.</p>
+<div class="card">
+<textarea id="token" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+<button id="sample">Load Sample Token</button>
+<button id="clear" style="background:#374151">Clear</button>
+<p id="error" style="color:#fca5a5;margin-top:10px"></p>
+<div class="grid">
+<div><h3>Header</h3><pre id="header">-</pre></div>
+<div><h3>Payload</h3><pre id="payload">-</pre></div>
+</div>
+<table>
+<tr><td>Status</td><td id="status">-</td></tr>
+<tr><td>Algorithm</td><td id="alg">-</td></tr>
+<tr><td>Issued At - iat</td><td id="iat">-</td></tr>
+<tr><td>Expiry - exp</td><td id="exp">-</td></tr>
+<tr><td>Expires In</td><td id="expiresIn">-</td></tr>
+<tr><td>Subject - sub</td><td id="sub">-</td></tr>
+<tr><td>Issuer - iss</td><td id="iss">-</td></tr>
+</table>
+</div>
+<h2>JWT Note</h2>
+<p>JWT has 3 parts: header, payload and signature. Anyone can decode payload, so never store password or secret data inside JWT payload.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function decodePart(part){
+ part=part.replace(/-/g,'+').replace(/_/g,'/');
+ while(part.length%4)part+='=';
+ return JSON.parse(decodeURIComponent(escape(atob(part))));
+}
+function fmtDate(sec){
+ return sec?new Date(sec*1000).toLocaleString('en-IN'):'-';
+}
+function decode(){
+ const token=$('token').value.trim().replace(/^Bearer\s+/i,'');
+ $('error').textContent='';
+ if(!token)return;
+ const parts=token.split('.');
+ if(parts.length!==3){$('error').textContent='Invalid JWT. Token must have 3 parts separated by dot.';return;}
+ try{
+  const header=decodePart(parts[0]),payload=decodePart(parts[1]);
+  $('header').textContent=JSON.stringify(header,null,2);
+  $('payload').textContent=JSON.stringify(payload,null,2);
+  $('alg').textContent=header.alg||'-';
+  $('iat').textContent=fmtDate(payload.iat);
+  $('exp').textContent=fmtDate(payload.exp);
+  $('sub').textContent=payload.sub||'-';
+  $('iss').textContent=payload.iss||'-';
+  if(payload.exp){
+    const diff=payload.exp-Math.floor(Date.now()/1000);
+    $('status').textContent=diff>0?'✅ Valid - Not Expired':'❌ Expired';
+    $('expiresIn').textContent=diff>0?Math.floor(diff/3600)+'h '+Math.floor(diff%3600/60)+'m':Math.abs(Math.floor(diff/3600))+'h ago';
+  }else{
+    $('status').textContent='No expiry in token';$('expiresIn').textContent='-';
+  }
+ }catch(e){$('error').textContent='Could not decode token. Check token format.';}
+}
+$('token').addEventListener('input',decode);
+$('clear').onclick=function(){$('token').value='';decode();};
+$('sample').onclick=function(){
+ $('token').value='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.[STRIPPED 74 bytes].SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+ decode();
+};
+</script></body></html>
