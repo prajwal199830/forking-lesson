@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shoe Ring Clothing Size Converter - US UK EU India</title>
+<meta name="description" content="Convert shoe size US UK EU India cm, ring size US UK EU mm and clothing size S M L XL between India US UK EU.">
+<meta name="keywords" content="shoe size converter, ring size converter, clothing size chart india">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tabs button{border:2px solid #262a35;background:#1a1d24;color:#fff;padding:11px 15px;border-radius:99px;font-weight:700;cursor:pointer}
+.tabs button.active{border-color:#38bdf8;background:#082f49}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#7dd3fc;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:15px}
+.result{background:#082f49;border:1px solid #075985;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#7dd3fc;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:30px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #075985;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+</style></head><body><div class="wrap">
+<h1>Shoe, Ring & Clothing Size Converter</h1>
+<p>US, UK, EU and India size side by side.</p>
+<div class="tabs">
+<button class="active" data-mode="shoe">👟 Shoe Size</button>
+<button data-mode="ring">💍 Ring Size</button>
+<button data-mode="clothing">👕 Clothing Size</button>
+</div>
+<div class="card"><div class="grid"><div>
+<div id="shoeInputs">
+<label>Gender</label>
+<select id="gender"><option value="men">Men</option><option value="women">Women</option></select>
+<label>Enter Size In</label>
+<select id="shoeFrom"><option value="uk">UK / India</option><option value="us">US</option><option value="eu">EU</option><option value="cm">Foot Length CM</option></select>
+<label>Your Size</label><input id="shoeSize" type="number" step="0.5" value="9">
+</div>
+<div id="ringInputs" style="display:none">
+<label>Enter Ring Size In</label>
+<select id="ringFrom"><option value="india">India Size</option><option value="us">US Size</option><option value="mm">Inner Diameter MM</option><option value="circumference">Circumference MM</option></select>
+<label>Your Ring Size</label><input id="ringSize" type="number" step="0.5" value="14">
+</div>
+<div id="clothingInputs" style="display:none">
+<label>Clothing Type</label>
+<select id="clothType"><option value="menTop">Men T-Shirt / Shirt</option><option value="womenTop">Women Top / Dress</option><option value="menWaist">Men Jeans Waist</option></select>
+<label>Chest / Bust / Waist Inch</label><input id="bodyInch" type="number" value="40">
+</div>
+</div>
+<div class="result"><small id="resultLabel">Converted Size</small><b id="out">-</b>
+<table>
+<tr><td id="row1Label">-</td><td id="row1">-</td></tr>
+<tr><td id="row2Label">-</td><td id="row2">-</td></tr>
+<tr><td id="row3Label">-</td><td id="row3">-</td></tr>
+<tr><td id="row4Label">-</td><td id="row4">-</td></tr>
+</table></div>
+</div></div>
+<p style="margin-top:16px">Brand fitting varies. For online shoe order, foot length in cm is most reliable. Measure foot in evening when foot is slightly bigger.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='shoe';
+// [UK, US men, US women, EU, cm]
+const SHOES=[
+[5,5.5,6.5,38,23.5],[6,6.5,7.5,39,24.5],[7,7.5,8.5,40.5,25.4],
+[8,8.5,9.5,42,26],[9,9.5,10.5,43,27],[10,10.5,11.5,44.5,28],
+[11,11.5,12.5,46,28.8],[12,12.5,13.5,47.5,29.6]
+];
+document.querySelectorAll('.tabs button').forEach(btn=>{
+ btn.onclick=function(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');mode=btn.dataset.mode;
+  ['shoe','ring','clothing'].forEach(m=>$(m+'Inputs').style.display=m===mode?'block':'none');
+  calc();
+ };
+});
+function setResult(label,out,rows){
+ $('resultLabel').textContent=label;$('out').textContent=out;
+ rows.forEach((row,i)=>{
+  $('row'+(i+1)+'Label').textContent=row[0];
+  $('row'+(i+1)).textContent=row[1];
+ });
+}
+function nearestShoe(){
+ const from=$('shoeFrom').value,value=+$('shoeSize').value||9;
+ const index=from==='uk'?0:from==='us'?($('gender').value==='men'?1:2):from==='eu'?3:4;
+ return SHOES.reduce((best,row)=>Math.abs(row[index]-value)<Math.abs(best[index]-value)?row:best);
+}
+function calc(){
+ if(mode==='shoe'){
+  const s=nearestShoe();
+  setResult('UK / India Size','UK '+s[0],[
+   ['US Men',s[1]],['US Women',s[2]],['EU Size',s[3]],
+   ['Foot Length',s[4]+' cm / '+(s[4]/2.54).toFixed(1)+' inch']
+  ]);
+ }
+ if(mode==='ring'){
+  const from=$('ringFrom').value,value=+$('ringSize').value||14;
+  let india;
+  if(from==='india')india=value;
+  else if(from==='us')india=value+7;
+  else if(from==='mm')india=(value-14.1)/0.4+6;
+  else india=(value/Math.PI-14.1)/0.4+6;
+  india=Math.round(india);
+  const diameter=14.1+(india-6)*0.4;
+  setResult('India Ring Size','Size '+india,[
+   ['US Ring Size',india-7],
+   ['Inner Diameter',diameter.toFixed(1)+' mm'],
+   ['Circumference',(diameter*Math.PI).toFixed(1)+' mm'],
+   ['EU Ring Size',Math.round(diameter*Math.PI)]
+  ]);
+ }
+ if(mode==='clothing'){
+  const inch=+$('bodyInch').value||40,type=$('clothType').value;
+  let size='',us='',uk='',eu='';
+  if(type==='menTop'){
+   size=inch<36?'XS':inch<38?'S':inch<40?'M':inch<42?'L':inch<44?'XL':inch<46?'XXL':'XXXL';
+   us=size;uk=size;eu={XS:44,S:46,M:48,L:50,XL:52,XXL:54,XXXL:56}[size];
+  }else if(type==='womenTop'){
+   size=inch<32?'XS':inch<34?'S':inch<36?'M':inch<38?'L':inch<40?'XL':'XXL';
+   us={XS:2,S:4,M:8,L:12,XL:16,XXL:20}[size];
+   uk={XS:6,S:8,M:12,L:16,XL:20,XXL:24}[size];
+   eu={XS:34,S:36,M:40,L:44,XL:48,XXL:52}[size];
+  }else{
+   size=inch+' inch waist';us=inch;uk=inch;eu=inch+14;
+  }
+  setResult('Recommended Size',size,[
+   ['India Size',size],['US Size',us],['UK Size',uk],['EU Size',eu]
+  ]);
+ }
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
