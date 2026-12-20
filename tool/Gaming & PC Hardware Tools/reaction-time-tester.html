@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reaction Time Tester - Aim & Click Speed Test in ms</title>
+<meta name="description" content="Test your reaction time in milliseconds. Click when screen turns green. Average, best score and rank for gamers.">
+<meta name="keywords" content="reaction time test, aim tester, human benchmark reaction">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.test{height:420px;border-radius:24px;background:#2563eb;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none;margin:20px 0;padding:20px;transition:background .05s}
+.test h2{font-size:36px;margin-bottom:10px}.test p{color:#fff;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:#15181f;border:1px solid #262a35;border-radius:16px;padding:16px;text-align:center}
+.stat small{color:#9aa0aa;font-weight:800;text-transform:uppercase}.stat b{display:block;font-size:26px;margin-top:6px}
+button{border:0;padding:12px 16px;border-radius:10px;font-weight:800;cursor:pointer;background:#374151;color:#fff;margin-top:16px}
+.history{margin-top:16px;line-height:2;color:#86efac}
+</style></head><body><div class="wrap">
+<h1>Aim Reaction Time Tester</h1>
+<p>Click box to start. Wait for green, then click as fast as possible.</p>
+
+<div class="test" id="box">
+<h2 id="title">Click to Start</h2>
+<p id="subtitle">Reaction time test</p>
+</div>
+
+<div class="stats">
+<div class="stat"><small>Last</small><b id="last">-</b></div>
+<div class="stat"><small>Average</small><b id="average">-</b></div>
+<div class="stat"><small>Best</small><b id="best">-</b></div>
+<div class="stat"><small>Rank</small><b id="rank">-</b></div>
+</div>
+
+<button id="reset">Reset Scores</button>
+<div class="history" id="history"></div>
+
+<h2 style="margin:28px 0 10px">Reaction Time Rank</h2>
+<p>Under 180ms excellent pro level, 180 to 220ms very good gamer, 220 to 270ms average, above 300ms slow. Monitor refresh rate, mouse polling and input lag also affect score. 144Hz monitor gives advantage over 60Hz.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let state='idle',timeout=null,startTime=0,scores=[];
+function setBox(color,title,subtitle){
+ $('box').style.background=color;
+ $('title').textContent=title;
+ $('subtitle').textContent=subtitle;
+}
+function rank(avg){
+ if(!avg)return '-';
+ if(avg<180)return '🏆 Pro';
+ if(avg<220)return '🔥 Very Good';
+ if(avg<270)return '✅ Average';
+ if(avg<320)return 'Slow';
+ return 'Very Slow';
+}
+function updateStats(){
+ if(!scores.length){
+  $('last').textContent='-';$('average').textContent='-';
+  $('best').textContent='-';$('rank').textContent='-';$('history').innerHTML='';return;
+ }
+ const avg=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+ $('last').textContent=scores[scores.length-1]+' ms';
+ $('average').textContent=avg+' ms';
+ $('best').textContent=Math.min(...scores)+' ms';
+ $('rank').textContent=rank(avg);
+ $('history').innerHTML='Attempts: '+scores.map(s=>s+'ms').join(' • ');
+}
+$('box').addEventListener('pointerdown',function(){
+ if(state==='idle'||state==='done'||state==='early'){
+   state='waiting';
+   setBox('#dc2626','Wait for Green...','Do not click yet');
+   timeout=setTimeout(function(){
+     state='ready';
+     startTime=performance.now();
+     setBox('#16a34a','CLICK!','Click now');
+   },1200+Math.random()*3500);
+ }else if(state==='waiting'){
+   clearTimeout(timeout);
+   state='early';
+   setBox('#f59e0b','Too Early!','Click to try again');
+ }else if(state==='ready'){
+   const time=Math.round(performance.now()-startTime);
+   scores.push(time);
+   if(scores.length>20)scores.shift();
+   state='done';
+   setBox('#2563eb',time+' ms','Click to try again');
+   updateStats();
+ }
+});
+$('reset').onclick=function(){
+ scores=[];state='idle';clearTimeout(timeout);
+ setBox('#2563eb','Click to Start','Reaction time test');
+ updateStats();
+};
+</script></body></html>
