@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Character Counter - Words, Sentences & Reading Time Calculator</title>
+<meta name="description" content="Count characters with and without spaces, words, sentences, paragraphs, lines and reading time. Check Twitter, Instagram, YouTube title limits.">
+<meta name="keywords" content="character counter, character calculator, word counter, letter counter">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+textarea{width:100%;min-height:220px;background:#262a35;color:#fff;border:1px solid #333;border-radius:14px;padding:16px;font-size:16px;line-height:1.6;resize:vertical}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:#0f1115;border:1px solid #262a35;border-radius:16px;padding:16px;text-align:center}
+.stat small{color:#5eead4;font-weight:800;text-transform:uppercase;font-size:11px}
+.stat b{display:block;font-size:30px;margin-top:6px}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button{border:0;padding:11px 15px;border-radius:10px;font-weight:800;cursor:pointer;background:#374151;color:#fff}
+button.primary{background:#0f766e}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+td{border-bottom:1px solid #262a35;padding:10px 4px}td:last-child{text-align:right;font-weight:700}
+.bar{height:8px;background:#262a35;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar div{height:100%;background:#14b8a6}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Character Calculator</h1>
+<p>Type or paste text. Counting happens live in your browser.</p>
+
+<div class="card">
+<textarea id="text" placeholder="Start typing or paste your text here...">Welcome to PubsRate character calculator. Paste your title, description, essay or social media caption here and check characters, words and limits instantly!</textarea>
+
+<div class="stats">
+<div class="stat"><small>Characters</small><b id="chars">0</b></div>
+<div class="stat"><small>No Spaces</small><b id="charsNoSpace">0</b></div>
+<div class="stat"><small>Words</small><b id="words">0</b></div>
+<div class="stat"><small>Sentences</small><b id="sentences">0</b></div>
+<div class="stat"><small>Paragraphs</small><b id="paragraphs">0</b></div>
+<div class="stat"><small>Lines</small><b id="lines">0</b></div>
+<div class="stat"><small>Reading Time</small><b id="reading">0 sec</b></div>
+<div class="stat"><small>Speaking Time</small><b id="speaking">0 sec</b></div>
+</div>
+
+<div class="buttons">
+<button class="primary" id="copyBtn">Copy Text</button>
+<button id="upperBtn">UPPERCASE</button>
+<button id="lowerBtn">lowercase</button>
+<button id="titleBtn">Title Case</button>
+<button id="clearBtn">Clear</button>
+</div>
+
+<table>
+<tr><td>Twitter / X Post - 280</td><td id="twitter">-</td></tr>
+<tr><td>Instagram Caption - 2200</td><td id="instagram">-</td></tr>
+<tr><td>YouTube Title - 100</td><td id="ytTitle">-</td></tr>
+<tr><td>YouTube Description - 5000</td><td id="ytDesc">-</td></tr>
+<tr><td>SEO Title Tag - 60</td><td id="seoTitle">-</td></tr>
+<tr><td>SEO Meta Description - 160</td><td id="seoMeta">-</td></tr>
+<tr><td>SMS - 160</td><td id="sms">-</td></tr>
+<tr><td>Average Word Length</td><td id="avgWord">-</td></tr>
+<tr><td>Longest Word</td><td id="longest">-</td></tr>
+<tr><td>Unique Words</td><td id="unique">-</td></tr>
+</table>
+</div>
+
+<h2>Character Limit Note</h2>
+<p>SEO title works best under 60 characters and meta description under 160 characters so Google does not cut it. YouTube title under 60 characters is fully visible on mobile, even though limit is 100.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function limit(id,count,max){
+ const left=max-count;
+ $(id).textContent=count+' / '+max+(left>=0?' ✅ '+left+' left':' ❌ '+Math.abs(left)+' over');
+ $(id).style.color=left>=0?'#5eead4':'#f87171';
+}
+function formatTime(minutes){
+ if(minutes<1)return Math.round(minutes*60)+' sec';
+ return minutes.toFixed(1)+' min';
+}
+function calc(){
+ const text=$('text').value;
+ const chars=text.length;
+ const charsNoSpace=text.replace(/\s/g,'').length;
+ const wordArray=text.trim()?text.trim().split(/\s+/):[];
+ const words=wordArray.length;
+ const sentences=text.trim()?(text.match(/[^.!?]+[.!?]+/g)||[]).length||1:0;
+ const paragraphs=text.trim()?text.trim().split(/\n\s*\n/).filter(Boolean).length:0;
+ const lines=text?text.split('\n').length:0;
+ $('chars').textContent=chars.toLocaleString('en-IN');
+ $('charsNoSpace').textContent=charsNoSpace.toLocaleString('en-IN');
+ $('words').textContent=words.toLocaleString('en-IN');
+ $('sentences').textContent=sentences;
+ $('paragraphs').textContent=paragraphs;
+ $('lines').textContent=lines;
+ $('reading').textContent=formatTime(words/200);
+ $('speaking').textContent=formatTime(words/130);
+ limit('twitter',chars,280);
+ limit('instagram',chars,2200);
+ limit('ytTitle',chars,100);
+ limit('ytDesc',chars,5000);
+ limit('seoTitle',chars,60);
+ limit('seoMeta',chars,160);
+ limit('sms',chars,160);
+ $('avgWord').textContent=words?(charsNoSpace/words).toFixed(1)+' letters':'-';
+ $('longest').textContent=words?wordArray.reduce((a,b)=>b.length>a.length?b:a,''):'-';
+ $('unique').textContent=new Set(wordArray.map(w=>w.toLowerCase().replace(/[^a-z0-9]/g,''))).size;
+}
+$('text').addEventListener('input',calc);
+$('copyBtn').onclick=async function(){
+ await navigator.clipboard.writeText($('text').value);
+ this.textContent='Copied ✅';setTimeout(()=>this.textContent='Copy Text',1500);
+};
+$('upperBtn').onclick=()=>{$('text').value=$('text').value.toUpperCase();calc();};
+$('lowerBtn').onclick=()=>{$('text').value=$('text').value.toLowerCase();calc();};
+$('titleBtn').onclick=()=>{
+ $('text').value=$('text').value.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());calc();
+};
+$('clearBtn').onclick=()=>{$('text').value='';calc();$('text').focus();};
+calc();
+</script></body></html>
