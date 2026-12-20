@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Pixel Test - Screen Burn-In & Monitor Color Checker</title>
+<meta name="description" content="Check dead pixel, stuck pixel, screen burn-in and backlight bleeding with full screen red green blue white black colors.">
+<meta name="keywords" content="dead pixel test, stuck pixel test, screen burn in test">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:18px}
+.color{height:100px;border-radius:16px;border:2px solid #333;cursor:pointer;display:flex;align-items:end;padding:12px;font-weight:900;text-shadow:0 1px 4px #000}
+button{border:0;background:#dc2626;color:#fff;padding:14px 18px;border-radius:12px;font-weight:900;cursor:pointer;margin-top:18px;width:100%;font-size:16px}
+#fullscreen{position:fixed;inset:0;display:none;cursor:pointer;z-index:9999}
+#fullscreen span{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:9px 14px;border-radius:99px;font-weight:700;white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin-top:16px}td{border-bottom:1px solid #262a35;padding:10px 4px}
+</style></head><body><div class="wrap">
+<h1>Dead Pixel & Burn-In Checker</h1>
+<p>Clean screen first. Click color, look closely for dots that do not change.</p>
+<div class="card">
+<div class="colors" id="colors"></div>
+<button id="autoBtn">▶ Start Full Screen Auto Test</button>
+<table>
+<tr><td><b>Black dot on white</b></td><td>Dead pixel</td></tr>
+<tr><td><b>Red / green / blue dot on black</b></td><td>Stuck pixel</td></tr>
+<tr><td><b>White glow on black edges</b></td><td>Backlight bleeding</td></tr>
+<tr><td><b>Faint old image on grey</b></td><td>Screen burn-in / retention</td></tr>
+<tr><td><b>Uneven patches on grey</b></td><td>Dirty screen effect</td></tr>
+</table>
+</div></div>
+<div id="fullscreen"><span id="fsLabel">Click for next color • ESC to exit</span></div>
+<script>
+const COLORS=[
+ ['White','#ffffff'],['Black','#000000'],['Red','#ff0000'],
+ ['Green','#00ff00'],['Blue','#0000ff'],['Yellow','#ffff00'],
+ ['Cyan','#00ffff'],['Magenta','#ff00ff'],['Grey','#808080'],
+ ['Dark Grey','#2b2b2b'],['Light Grey','#d3d3d3']
+];
+let index=0,autoTimer=null;
+const fs=document.getElementById('fullscreen');
+document.getElementById('colors').innerHTML=COLORS.map(([name,color],i)=>
+ `<div class="color" style="background:${color}" onclick="showColor(${i})">${name}</div>`).join('');
+function showColor(i){
+ index=i;
+ fs.style.display='block';
+ fs.style.background=COLORS[index][1];
+ document.getElementById('fsLabel').textContent=COLORS[index][0]+' - Click for next • ESC to exit';
+ if(fs.requestFullscreen)fs.requestFullscreen().catch(()=>{});
+}
+function nextColor(){showColor((index+1)%COLORS.length);}
+fs.onclick=function(){clearInterval(autoTimer);nextColor();};
+document.getElementById('autoBtn').onclick=function(){
+ showColor(0);
+ clearInterval(autoTimer);
+ autoTimer=setInterval(nextColor,2500);
+};
+document.addEventListener('keydown',function(e){
+ if(fs.style.display!=='block')return;
+ if(e.key==='Escape'){fs.style.display='none';clearInterval(autoTimer);}
+ if(e.key==='ArrowRight'||e.key===' '){clearInterval(autoTimer);nextColor();}
+ if(e.key==='ArrowLeft'){clearInterval(autoTimer);showColor((index-1+COLORS.length)%COLORS.length);}
+});
+document.addEventListener('fullscreenchange',function(){
+ if(!document.fullscreenElement){fs.style.display='none';clearInterval(autoTimer);}
+});
+</script></body></html>
