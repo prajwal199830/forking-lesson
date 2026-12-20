@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fancy Font Generator & Invisible Character Copy Paste</title>
+<meta name="description" content="Generate fancy Unicode fonts for Instagram bio, WhatsApp name and copy invisible blank character for usernames.">
+<meta name="keywords" content="fancy font generator, invisible character, stylish name generator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+input{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:12px;padding:15px;font-size:18px}
+.font-row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#0f1115;border:1px solid #262a35;border-radius:14px;padding:15px;margin-top:12px}
+.font-row small{color:#f9a8d4;font-weight:800;text-transform:uppercase;display:block;margin-bottom:5px}
+.font-row div{font-size:19px;word-break:break-all}
+button{border:0;padding:10px 14px;border-radius:9px;font-weight:800;cursor:pointer;background:#db2777;color:#fff;flex-shrink:0}
+h2{margin:24px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Invisible Character & Fancy Font Generator</h1>
+<p>Type your name and copy stylish font for bio or username.</p>
+<div class="card">
+<input id="text" value="PubsRate King" placeholder="Type your name...">
+<div id="fonts"></div>
+</div>
+<div class="card">
+<h2 style="margin-top:0">Invisible / Blank Characters</h2>
+<p>Copy and paste where blank name or empty message is needed. Some apps may reject invisible username.</p>
+<div id="invisible"></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function mapChars(text,upperStart,lowerStart,digitStart){
+ return text.split('').map(ch=>{
+  const code=ch.charCodeAt(0);
+  if(code>=65&&code<=90)return String.fromCodePoint(upperStart+code-65);
+  if(code>=97&&code<=122)return String.fromCodePoint(lowerStart+code-97);
+  if(digitStart&&code>=48&&code<=57)return String.fromCodePoint(digitStart+code-48);
+  return ch;
+ }).join('');
+}
+function circled(text){
+ return text.toUpperCase().split('').map(ch=>{
+  const code=ch.charCodeAt(0);
+  if(code>=65&&code<=90)return String.fromCodePoint(0x24B6+code-65);
+  if(ch==='0')return '⓪';
+  if(code>=49&&code<=57)return String.fromCodePoint(0x2460+code-49);
+  return ch;
+ }).join('');
+}
+function fullWidth(text){
+ return text.split('').map(ch=>{
+  const code=ch.charCodeAt(0);
+  if(code===32)return '　';
+  if(code>=33&&code<=126)return String.fromCharCode(code+0xFEE0);
+  return ch;
+ }).join('');
+}
+const STYLES=[
+ ['Bold',t=>mapChars(t,0x1D400,0x1D41A,0x1D7CE)],
+ ['Italic',t=>mapChars(t,0x1D434,0x1D44E,null)],
+ ['Bold Italic',t=>mapChars(t,0x1D468,0x1D482,null)],
+ ['Script',t=>mapChars(t,0x1D49C,0x1D4B6,null)],
+ ['Fraktur Gothic',t=>mapChars(t,0x1D504,0x1D51E,null)],
+ ['Double Struck',t=>mapChars(t,0x1D538,0x1D552,0x1D7D8)],
+ ['Monospace',t=>mapChars(t,0x1D670,0x1D68A,0x1D7F6)],
+ ['Sans Bold',t=>mapChars(t,0x1D5D4,0x1D5EE,0x1D7EC)],
+ ['Circled',circled],
+ ['Full Width',fullWidth],
+ ['Spaced',t=>t.split('').join(' ')],
+ ['Strikethrough',t=>t.split('').map(c=>c+'\u0336').join('')],
+ ['Underline',t=>t.split('').map(c=>c+'\u0332').join('')],
+ ['King Style',t=>'👑 '+t+' 👑'],
+ ['Fire Style',t=>'🔥 '+t+' 🔥'],
+ ['Star Style',t=>'★彡 '+t+' 彡★']
+];
+function row(label,value){
+ return `<div class="font-row"><div><small>${label}</small>${value}</div>
+ <button onclick="copyText(this)" data-text="${value.replace(/"/g,'&quot;')}">Copy</button></div>`;
+}
+async function copyText(btn){
+ await navigator.clipboard.writeText(btn.dataset.text);
+ btn.textContent='Copied ✅';setTimeout(()=>btn.textContent='Copy',1400);
+}
+function render(){
+ const text=$('text').value||'Your Name';
+ $('fonts').innerHTML=STYLES.map(([name,fn])=>row(name,fn(text))).join('');
+}
+$('invisible').innerHTML=[
+ row('Invisible Character - Braille Blank','⠀'),
+ row('Zero Width Space','\u200B'),
+ row('Zero Width Non-Joiner','\u200C'),
+ row('Hangul Filler - Blank Name','ㅤ'),
+ row('5 Invisible Characters','⠀'.repeat(5)),
+ row('10 Invisible Characters','⠀'.repeat(10))
+].join('');
+$('text').addEventListener('input',render);render();
+</script></body></html>
