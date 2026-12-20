@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tile, Paint & Cement Quantity Calculator for Home Construction</title>
+<meta name="description" content="Calculate tiles required, paint litres required and cement bags required for floor, wall painting, plaster and concrete work.">
+<meta name="keywords" content="tile calculator, paint calculator, cement calculator, construction material calculator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.tabs button{border:2px solid #262a35;background:#1a1d24;color:#fff;padding:11px 16px;border-radius:99px;font-weight:700;cursor:pointer}
+.tabs button.active{border-color:#14b8a6;background:#042f2e}
+.tool{display:none;background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px}
+.tool.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#5eead4;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#042f2e;border:1px solid #115e59;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#5eead4;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:30px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #115e59;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Tile / Paint / Cement Quantity Calculator</h1>
+<p>Calculate material quantity before buying. Wastage is added automatically.</p>
+
+<div class="tabs">
+<button class="active" data-tool="tile">Tiles</button>
+<button data-tool="paint">Paint</button>
+<button data-tool="cement">Cement</button>
+</div>
+
+<section class="tool active" id="tile"><div class="grid"><div>
+<label>Floor Length Ft</label><input id="tL" type="number" value="12">
+<label>Floor Width Ft</label><input id="tW" type="number" value="10">
+<label>Tile Size</label>
+<select id="tSize">
+<option value="2,2">2 x 2 ft</option><option value="4,2">4 x 2 ft</option>
+<option value="1,1">1 x 1 ft</option><option value="1.5,1">1.5 x 1 ft</option>
+<option value="2,1">2 x 1 ft</option>
+</select>
+<label>Tiles Per Box</label><input id="tBox" type="number" value="4">
+<label>Wastage %</label><input id="tWaste" type="number" value="10">
+</div><div class="result"><small>Tiles Required</small><b id="tOut">-</b>
+<table>
+<tr><td>Floor Area</td><td id="tArea">-</td></tr>
+<tr><td>One Tile Area</td><td id="tOne">-</td></tr>
+<tr><td>Boxes Required</td><td id="tBoxes">-</td></tr>
+</table></div></div></section>
+
+<section class="tool" id="paint"><div class="grid"><div>
+<label>Wall Length Ft</label><input id="pL" type="number" value="12">
+<label>Wall Height Ft</label><input id="pH" type="number" value="10">
+<label>Number of Walls</label><input id="pWalls" type="number" value="4">
+<label>Doors / Windows Area Sq Ft</label><input id="pMinus" type="number" value="40">
+<label>Coats</label><input id="pCoats" type="number" value="2">
+<label>Coverage Sq Ft / Litre</label><input id="pCover" type="number" value="100">
+</div><div class="result"><small>Paint Required</small><b id="pOut">-</b>
+<table>
+<tr><td>Paintable Area</td><td id="pArea">-</td></tr>
+<tr><td>Primer Approx - 1 Coat</td><td id="pPrimer">-</td></tr>
+<tr><td>Buy Pack Suggestion</td><td id="pPack">-</td></tr>
+</table></div></div></section>
+
+<section class="tool" id="cement"><div class="grid"><div>
+<label>Work Type</label>
+<select id="cType">
+<option value="plaster">Wall Plaster</option>
+<option value="concrete">Concrete Slab / PCC</option>
+<option value="flooring">Tile Flooring Bedding</option>
+</select>
+<label>Area Sq Ft</label><input id="cArea" type="number" value="1000">
+<label>Thickness Inch</label><input id="cThick" type="number" value="0.5" step="0.25">
+<label>Mix Ratio - Cement Part</label>
+<select id="cMix">
+<option value="4">1:4</option><option value="6">1:6</option>
+<option value="3">1:3</option><option value="1.5">M20 - 1:1.5:3</option>
+</select>
+<label>Wastage %</label><input id="cWaste" type="number" value="10">
+</div><div class="result"><small>Cement Bags Required</small><b id="cOut">-</b>
+<table>
+<tr><td>Wet Volume</td><td id="cWet">-</td></tr>
+<tr><td>Dry Volume</td><td id="cDry">-</td></tr>
+<tr><td>Sand Approx</td><td id="cSand">-</td></tr>
+<tr><td>Aggregate Approx</td><td id="cAgg">-</td></tr>
+</table></div></div></section>
+
+<h2>Material Calculation Note</h2>
+<p>Tile wastage 10% is normal for cutting. Paint coverage is approx 90 to 120 sq ft per litre per coat depending on surface. Cement calculation uses dry volume factor 1.54 for concrete and 1.33 for plaster.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tabs button').forEach(function(b){
+ b.onclick=function(){
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');$(b.dataset.tool).classList.add('active');
+ };
+});
+function calc(){
+ /* Tile */
+ const area=(+$('tL').value||0)*(+$('tW').value||0);
+ const s=$('tSize').value.split(','),one=(+s[0])*(+s[1]);
+ const tiles=Math.ceil(area/one*(1+(+$('tWaste').value||0)/100));
+ $('tOut').textContent=tiles+' tiles';
+ $('tArea').textContent=area+' sq ft';$('tOne').textContent=one+' sq ft';
+ $('tBoxes').textContent=Math.ceil(tiles/(+$('tBox').value||1))+' boxes';
+
+ /* Paint */
+ const pArea=Math.max(0,(+$('pL').value||0)*(+$('pH').value||0)*(+$('pWalls').value||0)-(+$('pMinus').value||0));
+ const litres=pArea*(+$('pCoats').value||1)/(+$('pCover').value||100);
+ $('pOut').textContent=litres.toFixed(1)+' Litre';
+ $('pArea').textContent=pArea+' sq ft';
+ $('pPrimer').textContent=(pArea/120).toFixed(1)+' Litre';
+ $('pPack').textContent=Math.ceil(litres)+' Litre pack total';
+
+ /* Cement */
+ const cArea=+$('cArea').value||0,thick=(+$('cThick').value||0)/12;
+ const wet=cArea*thick;
+ const factor=$('cType').value==='concrete'?1.54:1.33;
+ const dry=wet*factor;
+ const mix=+$('cMix').value;
+ const totalParts=$('cType').value==='concrete'&&mix===1.5?5.5:1+mix;
+ const cementVol=dry/totalParts;
+ const bags=cementVol/1.226*(1+(+$('cWaste').value||0)/100);
+ $('cOut').textContent=Math.ceil(bags)+' Bags';
+ $('cWet').textContent=wet.toFixed(1)+' cu ft';
+ $('cDry').textContent=dry.toFixed(1)+' cu ft';
+ $('cSand').textContent=(dry*mix/totalParts).toFixed(1)+' cu ft';
+ $('cAgg').textContent=$('cType').value==='concrete'?(dry*3/totalParts).toFixed(1)+' cu ft':'-';
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>

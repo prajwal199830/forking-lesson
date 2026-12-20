@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stamp Duty & Registration Charges Calculator India</title>
+<meta name="description" content="Calculate stamp duty and registration charges for property in Maharashtra, Delhi, Karnataka, UP, Gujarat, Tamil Nadu and other states.">
+<meta name="keywords" content="stamp duty calculator, registration charges calculator, stamp duty maharashtra">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#fcd34d;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#2a1a05;border:1px solid #713f12;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#fcd34d;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:32px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #713f12;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Stamp Duty & Registration Estimator</h1>
+<p>Estimate total property cost including stamp duty and registration. Rates are editable, confirm latest state rate before registration.</p>
+<div class="card"><div class="grid"><div>
+<label>Property Value ₹</label><input id="value" type="number" value="5000000">
+<label>State</label>
+<select id="state">
+<option value="6,1">Maharashtra - Stamp 6%, Reg 1%</option>
+<option value="6,1">Delhi Male - Stamp 6%, Reg 1%</option>
+<option value="4,1">Delhi Female - Stamp 4%, Reg 1%</option>
+<option value="5.65,1">Karnataka - Stamp 5.65%, Reg 1%</option>
+<option value="7,1">Uttar Pradesh - Stamp 7%, Reg 1%</option>
+<option value="4.9,1">Gujarat - Stamp 4.9%, Reg 1%</option>
+<option value="7,4">Tamil Nadu - Stamp 7%, Reg 4%</option>
+<option value="5.5,0.5">Telangana - Stamp 5.5%, Reg 0.5%</option>
+<option value="5,1">West Bengal - Stamp 5%, Reg 1%</option>
+<option value="6,1">Madhya Pradesh - Stamp 6%, Reg 1%</option>
+</select>
+<label>Stamp Duty %</label><input id="stampRate" type="number" value="6" step="0.01">
+<label>Registration %</label><input id="regRate" type="number" value="1" step="0.01">
+<label>Registration Cap ₹ - 0 = No Cap</label><input id="cap" type="number" value="30000">
+</div>
+<div class="result"><small>Total Extra Cost</small><b id="out">-</b>
+<table>
+<tr><td>Property Value</td><td id="pVal">-</td></tr>
+<tr><td>Stamp Duty</td><td id="stamp">-</td></tr>
+<tr><td>Registration</td><td id="reg">-</td></tr>
+<tr><td>Total Property Cost</td><td id="total">-</td></tr>
+</table></div></div></div>
+<h2>Stamp Duty Note</h2>
+<p>Stamp duty is charged on higher of agreement value and ready reckoner / circle rate value. Maharashtra registration is capped at ₹30,000 for many transactions. Always verify current rate on state IGR website.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+$('state').onchange=function(){
+ const p=this.value.split(',');$('stampRate').value=p[0];$('regRate').value=p[1];
+ $('cap').value=this.selectedIndex===0?30000:0;calc();
+};
+function calc(){
+ const v=+$('value').value||0;
+ const stamp=v*(+$('stampRate').value||0)/100;
+ let reg=v*(+$('regRate').value||0)/100;
+ const cap=+$('cap').value||0;
+ if(cap)reg=Math.min(reg,cap);
+ $('out').textContent=fmt(stamp+reg);$('pVal').textContent=fmt(v);
+ $('stamp').textContent=fmt(stamp);$('reg').textContent=fmt(reg);
+ $('total').textContent=fmt(v+stamp+reg);
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
