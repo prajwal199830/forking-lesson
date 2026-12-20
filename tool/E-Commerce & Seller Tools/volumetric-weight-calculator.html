@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volumetric Weight Calculator - Shipping Chargeable Weight Calculator</title>
+<meta name="description" content="Calculate volumetric weight, dimensional weight and chargeable weight for courier, 【entity-Amazon¦canonical_name=Amazon】, 【entity-Flipkart¦canonical_name=Flipkart】, 【entity-Delhivery¦canonical_name=Delhivery】, Blue Dart and air shipping.">
+<meta name="keywords" content="volumetric weight calculator, dimensional weight calculator, chargeable weight">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:900px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#5eead4;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#042f2e;border:1px solid #115e59;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#5eead4;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:32px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #115e59;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Shipping Volumetric Weight Calculator</h1>
+<p>Courier charges on higher of actual weight and volumetric weight.</p>
+<div class="card"><div class="grid"><div>
+<label>Length cm</label><input id="l" type="number" value="30">
+<label>Width cm</label><input id="w" type="number" value="20">
+<label>Height cm</label><input id="h" type="number" value="15">
+<label>Actual Weight kg</label><input id="actual" type="number" value="1" step="0.1">
+<label>Quantity / Boxes</label><input id="qty" type="number" value="1">
+<label>Courier Divisor</label>
+<select id="divisor">
+<option value="5000">5000 - Most Courier / 【entity-Amazon¦canonical_name=Amazon】</option>
+<option value="6000">6000 - Air / Some Courier</option>
+<option value="4000">4000 - Surface / Heavy</option>
+</select>
+<label>Rate ₹ Per Kg</label><input id="rate" type="number" value="60">
+</div>
+<div class="result"><small>Chargeable Weight</small><b id="out">-</b>
+<table>
+<tr><td>Volumetric Weight / Box</td><td id="vol">-</td></tr>
+<tr><td>Actual Weight / Box</td><td id="act">-</td></tr>
+<tr><td>Chargeable / Box</td><td id="perBox">-</td></tr>
+<tr><td>Rounded Slab - 0.5 kg</td><td id="slab">-</td></tr>
+<tr><td>Estimated Shipping</td><td id="ship">-</td></tr>
+<tr><td>Formula</td><td id="formula">-</td></tr>
+</table></div></div></div>
+<h2>Volumetric Weight Formula</h2>
+<p>Volumetric weight kg = Length x Width x Height in cm / 5000. If box is big but light, courier will charge volumetric weight, not actual weight.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function calc(){
+ const l=+$('l').value||0,w=+$('w').value||0,h=+$('h').value||0;
+ const actual=+$('actual').value||0,qty=+$('qty').value||1,div=+$('divisor').value;
+ const vol=l*w*h/div;
+ const perBox=Math.max(vol,actual);
+ const total=perBox*qty;
+ const slab=Math.ceil(total*2)/2;
+ $('out').textContent=total.toFixed(2)+' kg';
+ $('vol').textContent=vol.toFixed(2)+' kg';
+ $('act').textContent=actual.toFixed(2)+' kg';
+ $('perBox').textContent=perBox.toFixed(2)+' kg';
+ $('slab').textContent=slab.toFixed(1)+' kg';
+ $('ship').textContent='₹'+Math.round(slab*(+$('rate').value||0)).toLocaleString('en-IN');
+ $('formula').textContent=l+' x '+w+' x '+h+' / '+div;
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
