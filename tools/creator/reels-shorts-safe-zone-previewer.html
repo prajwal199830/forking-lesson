@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reels & Shorts Safe Zone Previewer - 【entity-Instagram¦canonical_name=Instagram】 YouTube Overlay</title>
+<meta name="description" content="Preview 【entity-Instagram¦canonical_name=Instagram】 Reels and YouTube Shorts safe zone overlay. Check text, logo and captions will not hide behind buttons and caption area.">
+<meta name="keywords" content="reels safe zone, shorts safe zone, 【entity-instagram¦canonical_name=Instagram】 safe area overlay">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:24px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#f9a8d4;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:2px solid #262a35;background:#1a1d24;color:#fff;padding:10px 14px;border-radius:99px;font-weight:700;cursor:pointer}
+.tabs button.active{border-color:#ec4899;background:#2a0a1a}
+.phone{width:100%;max-width:360px;aspect-ratio:9/16;background:#000;border-radius:28px;overflow:hidden;position:relative;margin:auto;border:3px solid #333}
+.phone img,.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.safe{position:absolute;border:2px dashed #22c55e;pointer-events:none}
+.danger{position:absolute;background:rgba(239,68,68,.28);pointer-events:none;font-size:11px;font-weight:800;padding:4px}
+.ui{position:absolute;color:#fff;text-shadow:0 1px 6px #000;font-size:13px;pointer-events:none}
+.caption{left:14px;right:84px;bottom:92px;line-height:1.5}
+.caption b{font-size:15px}
+.actions{right:12px;bottom:110px;text-align:center;line-height:2.1;font-size:22px}
+.topbar{top:16px;left:14px;right:14px;display:flex;justify-content:space-between;font-weight:800}
+.progress{left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35)}
+.progress div{height:100%;width:35%;background:#fff}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Reels / Shorts Safe-Zone Previewer</h1>
+<p>Upload image or video and check safe area before posting.</p>
+<div class="card"><div class="grid"><div>
+<div class="tabs">
+<button class="active" data-platform="【entity-instagram¦canonical_name=Instagram】">【entity-Instagram Reels¦canonical_name=Instagram】</button>
+<button data-platform="youtube">YouTube Shorts</button>
+<button data-platform="tiktok">TikTok</button>
+</div>
+<label>Upload Image / Video</label>
+<input id="file" type="file" accept="image/*,video/*">
+<label>Show Overlay</label>
+<select id="overlay">
+<option value="both">Safe Zone + App UI</option>
+<option value="safe">Safe Zone Only</option>
+<option value="ui">App UI Only</option>
+<option value="none">No Overlay</option>
+</select>
+<label>Fit</label>
+<select id="fit"><option value="cover">Fill Screen - Crop</option><option value="contain">Fit Full - Black Bars</option></select>
+<p style="margin-top:16px">Keep text, face, logo and product inside <b style="color:#22c55e">green dashed box</b>. Red area is covered by caption, buttons and progress bar.</p>
+<p id="info" style="margin-top:10px"></p>
+</div>
+<div class="phone" id="phone">
+<img id="previewImg" src="https://picsum.photos/540/960" alt="Preview">
+<video id="previewVideo" style="display:none" controls loop muted playsinline></video>
+<div id="overlayBox"></div>
+</div>
+</div></div>
+<h2>Safe Zone Size</h2>
+<p>Reels and Shorts size is 1080 x 1920, ratio 9:16. Keep main content away from top 250px, bottom 420px and right 180px approx on 1080x1920 canvas.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let platform='instagram';
+document.querySelectorAll('.tabs button').forEach(function(b){
+ b.onclick=function(){
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');platform=b.dataset.platform;renderOverlay();
+ };
+});
+function renderOverlay(){
+ const mode=$('overlay').value;
+ if(mode==='none'){$('overlayBox').innerHTML='';return;}
+ const config={
+  instagram:{top:13,bottom:24,right:17,label:'@yourusername',title:'Reels'},
+  youtube:{top:11,bottom:22,right:16,label:'@YourChannel',title:'Shorts'},
+  tiktok:{top:12,bottom:23,right:17,label:'@yourusername',title:'Following | For You'}
+ }[platform];
+ let html='';
+ if(mode==='both'||mode==='safe'){
+  html+='<div class="danger" style="top:0;left:0;right:0;height:'+config.top+'%">TOP UI</div>';
+  html+='<div class="danger" style="bottom:0;left:0;right:0;height:'+config.bottom+'%">CAPTION AREA</div>';
+  html+='<div class="danger" style="top:'+config.top+'%;bottom:'+config.bottom+'%;right:0;width:'+config.right+'%">BUTTONS</div>';
+  html+='<div class="safe" style="top:'+config.top+'%;bottom:'+config.bottom+'%;left:4%;right:'+config.right+'%"></div>';
+ }
+ if(mode==='both'||mode==='ui'){
+  html+='<div class="ui topbar"><span>'+config.title+'</span><span>📷</span></div>';
+  html+='<div class="ui caption"><b>'+config.label+'</b><br>Your caption text will appear here. Keep important text above this area.<br>♪ Original audio</div>';
+  html+='<div class="ui actions">❤️<br>💬<br>↗️<br>⋯</div>';
+  html+='<div class="ui progress"><div></div></div>';
+ }
+ $('overlayBox').innerHTML=html;
+}
+$('file').onchange=function(){
+ const f=this.files[0];if(!f)return;
+ const url=URL.createObjectURL(f);
+ if(f.type.startsWith('video')){
+   $('previewImg').style.display='none';
+   $('previewVideo').style.display='block';
+   $('previewVideo').src=url;$('previewVideo').play();
+ }else{
+   $('previewVideo').style.display='none';
+   $('previewImg').style.display='block';
+   $('previewImg').src=url;
+ }
+ $('info').textContent=f.name+' | '+(f.size/1024/1024).toFixed(2)+' MB';
+};
+$('overlay').onchange=renderOverlay;
+$('fit').onchange=function(){
+ $('previewImg').style.objectFit=this.value;
+ $('previewVideo').style.objectFit=this.value;
+};
+renderOverlay();
+</script></body></html>
