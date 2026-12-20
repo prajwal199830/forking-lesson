@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wi-Fi QR Code Generator - Printable Login Card</title>
+<meta name="description" content="Create Wi-Fi QR code for home, cafe, hotel and office. Guests scan and connect automatically without typing password.">
+<meta name="keywords" content="wifi qr code generator, wifi login card, qr code generator">
+<meta name="robots" content="index, follow">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px}
+label{font-size:12px;font-weight:800;color:#86efac;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select,textarea{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:2px solid #262a35;background:#1a1d24;color:#fff;padding:10px 14px;border-radius:99px;font-weight:700;cursor:pointer}
+.tabs button.active{border-color:#22c55e;background:#052e16}
+.print-card{background:#fff;color:#111;border-radius:24px;padding:30px;text-align:center}
+.print-card h2{font-size:28px;margin-bottom:6px}.print-card p{color:#555}
+#qrcode{display:flex;justify-content:center;margin:22px 0}
+#qrcode img,#qrcode canvas{border:8px solid #fff}
+.network{font-size:20px;font-weight:900;margin-top:10px}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+button.action{border:0;background:#16a34a;color:#fff;padding:12px 15px;border-radius:10px;font-weight:800;cursor:pointer}
+@media print{
+ body{background:#fff;padding:0}h1,p,.card:first-child,.buttons{display:none!important}
+ .grid{display:block}.card{border:0;padding:0}
+}
+</style></head><body><div class="wrap">
+<h1>QR Code & Wi-Fi Login Card Generator</h1>
+<p>Guest scans QR and phone connects to Wi-Fi automatically.</p>
+<div class="grid">
+<div class="card">
+<div class="tabs">
+<button class="active" data-mode="wifi">📶 Wi-Fi QR</button>
+<button data-mode="text">🔗 Text / URL QR</button>
+</div>
+<div id="wifiInputs">
+<label>Wi-Fi Name - SSID</label><input id="ssid" value="MyHomeWiFi">
+<label>Wi-Fi Password</label><input id="password" value="password123">
+<label>Security Type</label>
+<select id="security"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">No Password</option></select>
+<label style="display:flex;gap:8px;align-items:center;text-transform:none;color:#fff;font-size:14px">
+<input id="hidden" type="checkbox" style="width:auto"> Hidden Network
+</label>
+<label>Card Heading</label><input id="heading" value="Scan for Wi-Fi">
+</div>
+<div id="textInputs" style="display:none">
+<label>Text or URL</label>
+<textarea id="qrText" rows="4">https://pubsrate.com</textarea>
+</div>
+<label>QR Color</label><input id="qrColor" type="color" value="#000000">
+<div class="buttons">
+<button class="action" id="downloadBtn">Download QR PNG</button>
+<button class="action" onclick="window.print()">🖨 Print Card</button>
+</div>
+<p style="font-size:13px;margin-top:14px">Password stays in your browser. It is only encoded inside QR code.</p>
+</div>
+<div class="card">
+<div class="print-card">
+<h2 id="cardHeading">Scan for Wi-Fi</h2>
+<p>Point your phone camera at QR code</p>
+<div id="qrcode"></div>
+<div class="network" id="networkName">MyHomeWiFi</div>
+<p id="passwordText">Password: password123</p>
+</div></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let mode='wifi';
+function escapeWifi(value){return value.replace(/([\\;,:"])/g,'\\$1');}
+function qrValue(){
+ if(mode==='text')return $('qrText').value;
+ const security=$('security').value;
+ return `WIFI:T:${security};S:${escapeWifi($('ssid').value)};P:${security==='nopass'?'':escapeWifi($('password').value)};H:${$('hidden').checked};;`;
+}
+function render(){
+ $('qrcode').innerHTML='';
+ new QRCode($('qrcode'),{
+  text:qrValue()||' ',
+  width:280,height:280,
+  colorDark:$('qrColor').value,colorLight:'#ffffff',
+  correctLevel:QRCode.CorrectLevel.M
+ });
+ $('cardHeading').textContent=mode==='wifi'?$('heading').value:'Scan QR Code';
+ $('networkName').textContent=mode==='wifi'?$('ssid').value:'';
+ $('passwordText').textContent=mode==='wifi'&&$('security').value!=='nopass'?'Password: '+$('password').value:'';
+}
+document.querySelectorAll('.tabs button').forEach(btn=>{
+ btn.onclick=function(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');mode=btn.dataset.mode;
+  $('wifiInputs').style.display=mode==='wifi'?'block':'none';
+  $('textInputs').style.display=mode==='text'?'block':'none';
+  render();
+ };
+});
+$('downloadBtn').onclick=function(){
+ const canvas=$('qrcode').querySelector('canvas');
+ const img=$('qrcode').querySelector('img');
+ const url=canvas?canvas.toDataURL('image/png'):img.src;
+ const a=document.createElement('a');a.href=url;a.download='wifi-qr-code.png';a.click();
+};
+document.querySelectorAll('input,select,textarea').forEach(e=>e.addEventListener('input',render));
+render();
+</script></body></html>
