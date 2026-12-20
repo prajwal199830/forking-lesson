@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base64 Encoder Decoder Online - Text and File to Base64</title>
+<meta name="description" content="Encode text to Base64 and decode Base64 to text online. Also convert image file to Base64 data URL.">
+<meta name="keywords" content="base64 encoder, base64 decoder, text to base64, image to base64">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#5eead4;text-transform:uppercase;display:block;margin:14px 0 6px}
+textarea,input{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:12px;padding:13px;font-size:14px}
+textarea{min-height:220px;line-height:1.7;word-break:break-all}
+button{border:0;padding:12px 16px;border-radius:10px;font-weight:800;cursor:pointer;background:#0d9488;color:#fff;margin:12px 8px 0 0}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Base64 Encoder / Decoder</h1>
+<p>Type text to encode, or paste Base64 to decode.</p>
+<div class="card"><div class="grid">
+<div>
+<label>Plain Text</label>
+<textarea id="plain" placeholder="Type text here...">Hello PubsRate</textarea>
+<button id="copyPlain" style="background:#374151">Copy Text</button>
+</div>
+<div>
+<label>Base64</label>
+<textarea id="base64" placeholder="Paste Base64 here..."></textarea>
+<button id="copyBase">Copy Base64</button>
+</div>
+</div>
+<label>File / Image to Base64</label>
+<input id="file" type="file">
+<p id="info" style="margin-top:10px"></p>
+<p id="error" style="color:#fca5a5;margin-top:8px"></p>
+</div>
+<h2>Base64 Note</h2>
+<p>Base64 is encoding, not encryption. Anyone can decode it. It is used for API data, email attachment and image data URL.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let updating=false;
+function encode(){
+ if(updating)return;updating=true;$('error').textContent='';
+ try{
+   $('base64').value=btoa(unescape(encodeURIComponent($('plain').value)));
+   $('info').textContent='Text: '+$('plain').value.length+' chars | Base64: '+$('base64').value.length+' chars';
+ }catch(e){$('error').textContent='Encoding failed';}
+ updating=false;
+}
+function decode(){
+ if(updating)return;updating=true;$('error').textContent='';
+ try{
+   const clean=$('base64').value.trim().replace(/^data:[^;]+;base64,[STRIPPED],'');
+   $('plain').value=decodeURIComponent(escape(atob(clean)));
+   $('info').textContent='Decoded successfully';
+ }catch(e){$('error').textContent='Invalid Base64 string';}
+ updating=false;
+}
+$('plain').addEventListener('input',encode);
+$('base64').addEventListener('input',decode);
+$('file').onchange=function(){
+ const f=this.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=function(){
+   $('base64').value=reader.result;
+   $('plain').value='File: '+f.name+' ('+(f.size/1024).toFixed(1)+' KB)';
+   $('info').textContent='Data URL generated. Copy Base64 box value.';
+ };
+ reader.readAsDataURL(f);
+};
+$('copyPlain').onclick=()=>navigator.clipboard.writeText($('plain').value);
+$('copyBase').onclick=()=>navigator.clipboard.writeText($('base64').value);
+encode();
+</script></body></html>
