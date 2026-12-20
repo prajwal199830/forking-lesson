@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fertilizer & Seed Requirement Calculator Per Acre Hectare</title>
+<meta name="description" content="Calculate fertilizer bags and seed quantity per acre and hectare for wheat, paddy, maize, cotton, soybean and vegetables. Urea DAP MOP calculator.">
+<meta name="keywords" content="fertilizer calculator per acre, seed rate calculator, urea dap calculator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#86efac;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#052e16;border:1px solid #14532d;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#86efac;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:28px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #1f3d2a;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Fertilizer & Seed Requirement Calculator</h1>
+<p>Seed and fertilizer quantity for your total land. Preset values are editable.</p>
+<div class="card"><div class="grid"><div>
+<label>Crop Preset - Seed, Urea, DAP, MOP kg/acre</label>
+<select id="preset">
+<option value="40,110,50,20">Wheat</option>
+<option value="12,100,50,30">Paddy / Rice</option>
+<option value="8,120,60,30">Maize</option>
+<option value="2,80,60,30">Cotton</option>
+<option value="30,15,60,20">Soybean</option>
+<option value="5,40,80,40">Groundnut</option>
+<option value="20,50,50,20">Mustard</option>
+<option value="0.1,100,80,60">Tomato</option>
+<option value="4,100,60,40">Onion</option>
+<option value="600,100,80,60">Potato - Seed Tuber</option>
+</select>
+<label>Land Area</label><input id="area" type="number" value="5" step="0.1">
+<label>Area Unit</label>
+<select id="unit"><option value="1">Acre</option><option value="2.471">Hectare</option><option value="0.025">Guntha</option><option value="0.000247">Square Meter</option></select>
+<label>Seed Rate kg / Acre</label><input id="seed" type="number" value="40" step="0.1">
+<label>Urea kg / Acre</label><input id="urea" type="number" value="110">
+<label>DAP kg / Acre</label><input id="dap" type="number" value="50">
+<label>MOP / Potash kg / Acre</label><input id="mop" type="number" value="20">
+<label>Seed Price ₹ / kg</label><input id="seedPrice" type="number" value="60">
+</div>
+<div class="result"><small>Total Seed Needed</small><b id="seedTotal">-</b>
+<table>
+<tr><td>Total Area</td><td id="areaOut">-</td></tr>
+<tr><td>Urea Total</td><td id="ureaTotal">-</td></tr>
+<tr><td>DAP Total</td><td id="dapTotal">-</td></tr>
+<tr><td>MOP Total</td><td id="mopTotal">-</td></tr>
+<tr><td>Urea Bags - 45 kg</td><td id="ureaBags">-</td></tr>
+<tr><td>DAP Bags - 50 kg</td><td id="dapBags">-</td></tr>
+<tr><td>MOP Bags - 50 kg</td><td id="mopBags">-</td></tr>
+<tr><td>Seed Cost</td><td id="seedCost">-</td></tr>
+<tr><td>NPK Approx kg</td><td id="npk">-</td></tr>
+</table></div></div></div>
+<h2>Fertilizer Note</h2>
+<p>Actual dose depends on soil test, variety, irrigation and previous crop. Always follow soil health card and local agriculture officer recommendation. Urea bag is 45 kg, DAP and MOP bag is 50 kg.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+$('preset').onchange=function(){
+ const p=this.value.split(',');
+ $('seed').value=p[0];$('urea').value=p[1];$('dap').value=p[2];$('mop').value=p[3];calc();
+};
+function calc(){
+ const acres=(+$('area').value||0)*(+$('unit').value);
+ const seed=acres*(+$('seed').value||0);
+ const urea=acres*(+$('urea').value||0);
+ const dap=acres*(+$('dap').value||0);
+ const mop=acres*(+$('mop').value||0);
+ $('seedTotal').textContent=seed.toFixed(1)+' kg';
+ $('areaOut').textContent=acres.toFixed(2)+' Acre / '+(acres/2.471).toFixed(2)+' Hectare';
+ $('ureaTotal').textContent=urea.toFixed(1)+' kg';
+ $('dapTotal').textContent=dap.toFixed(1)+' kg';
+ $('mopTotal').textContent=mop.toFixed(1)+' kg';
+ $('ureaBags').textContent=(urea/45).toFixed(2)+' bags';
+ $('dapBags').textContent=(dap/50).toFixed(2)+' bags';
+ $('mopBags').textContent=(mop/50).toFixed(2)+' bags';
+ $('seedCost').textContent=fmt(seed*(+$('seedPrice').value||0));
+ const n=urea*0.46+dap*0.18,p=dap*0.46,k=mop*0.60;
+ $('npk').textContent='N '+n.toFixed(0)+' : P '+p.toFixed(0)+' : K '+k.toFixed(0);
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
