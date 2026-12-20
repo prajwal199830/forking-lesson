@@ -1,1 +1,70 @@
 
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Money Calculator - RPM & Earnings Estimator</title>
+<meta name="description" content="Estimate YouTube earnings from views, RPM, CPM and country. YouTube money calculator for India, USA and global creators in INR and USD.">
+<meta name="keywords" content="youtube money calculator, youtube rpm calculator, youtube earnings estimator">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#fca5a5;text-transform:uppercase;display:block;margin:14px 0 6px}
+input,select{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#2a0a0a;border:1px solid #7f1d1d;border-radius:16px;padding:18px;height:fit-content}
+.result small{color:#fca5a5;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:34px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #7f1d1d;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>YouTube Money / RPM Estimator</h1>
+<p>Estimate earnings from views and RPM. RPM is revenue per 1000 views after YouTube cut.</p>
+<div class="card"><div class="grid"><div>
+<label>Monthly Views</label><input id="views" type="number" value="1000000">
+<label>Niche / Country Preset - RPM USD</label>
+<select id="preset">
+<option value="1.5">India Entertainment - $1.5 RPM</option>
+<option value="3">India Tech / Education - $3 RPM</option>
+<option value="8">India Finance - $8 RPM</option>
+<option value="0.5">Shorts India - $0.5 RPM</option>
+<option value="1">Shorts USA - $1 RPM</option>
+<option value="15">USA Tech - $15 RPM</option>
+<option value="25">USA Finance - $25 RPM</option>
+<option value="5">Global Average - $5 RPM</option>
+</select>
+<label>Your RPM $</label><input id="rpm" type="number" value="1.5" step="0.1">
+<label>USD to INR Rate</label><input id="rate" type="number" value="83">
+<label>Extra Income % - Sponsorship, Affiliate</label><input id="extra" type="number" value="0">
+</div>
+<div class="result"><small>Monthly Earnings</small><b id="monthly">-</b>
+<table>
+<tr><td>Monthly in USD</td><td id="monthlyUsd">-</td></tr>
+<tr><td>Daily Earnings</td><td id="daily">-</td></tr>
+<tr><td>Yearly Earnings</td><td id="yearly">-</td></tr>
+<tr><td>Per 1 Lakh Views</td><td id="lakh">-</td></tr>
+<tr><td>Per 10 Lakh Views</td><td id="tenLakh">-</td></tr>
+<tr><td>Views Needed for ₹1 Lakh</td><td id="needViews">-</td></tr>
+<tr><td>CPM Approx - Before Cut</td><td id="cpm">-</td></tr>
+</table></div></div></div>
+<h2>YouTube RPM Note</h2>
+<p>RPM depends on country, niche, season, watch time and ad formats. Finance and business RPM is much higher than entertainment and Shorts. Check your actual RPM in YouTube Studio Analytics, Revenue tab.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+$('preset').onchange=function(){$('rpm').value=this.value;calc();};
+function calc(){
+ const views=+$('views').value||0,rpm=+$('rpm').value||0,rate=+$('rate').value||83;
+ const usd=views/1000*rpm*(1+(+$('extra').value||0)/100);
+ const inr=usd*rate;
+ $('monthly').textContent=fmt(inr);
+ $('monthlyUsd').textContent='$'+usd.toLocaleString('en-US',{maximumFractionDigits:0});
+ $('daily').textContent=fmt(inr/30);
+ $('yearly').textContent=fmt(inr*12);
+ $('lakh').textContent=fmt(100*rpm*rate);
+ $('tenLakh').textContent=fmt(1000*rpm*rate);
+ $('needViews').textContent=rpm?Math.round(100000/(rpm*rate)*1000).toLocaleString('en-IN'):'-';
+ $('cpm').textContent='$'+(rpm/0.55).toFixed(2)+' approx';
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
