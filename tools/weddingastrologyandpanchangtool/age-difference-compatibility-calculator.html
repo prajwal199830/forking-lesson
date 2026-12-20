@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Age Difference & Name Compatibility Calculator - Numerology</title>
+<meta name="description" content="Calculate exact age difference between two persons and numerology life path, name number compatibility percentage for fun.">
+<meta name="keywords" content="age difference calculator, name compatibility, numerology compatibility">
+<meta name="robots" content="index, follow">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#0f1115;color:#fff;padding:20px}
+.wrap{max-width:980px;margin:auto}h1{font-size:28px;margin-bottom:8px}p{color:#9aa0aa;line-height:1.7}
+.card{background:#15181f;border:1px solid #262a35;border-radius:20px;padding:22px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-size:12px;font-weight:800;color:#c4b5fd;text-transform:uppercase;display:block;margin:14px 0 6px}
+input{width:100%;background:#262a35;color:#fff;border:1px solid #333;border-radius:10px;padding:12px;font-size:16px}
+.result{background:#1a1033;border:1px solid #4c1d95;border-radius:16px;padding:18px;height:fit-content;text-align:center}
+.result small{color:#c4b5fd;font-weight:800;text-transform:uppercase}.result b{display:block;font-size:42px;margin:8px 0}
+table{width:100%;border-collapse:collapse;text-align:left}td{border-bottom:1px solid #4c1d95;padding:9px 4px}td:last-child{text-align:right;font-weight:700}
+h2{margin:28px 0 10px}
+</style></head><body><div class="wrap">
+<h1>Age Difference & Compatibility Calculator</h1>
+<p>Exact age gap plus numerology compatibility for fun.</p>
+<div class="card"><div class="grid"><div>
+<label>Person 1 Name</label><input id="name1" value="Aarav">
+<label>Person 1 Date of Birth</label><input id="dob1" type="date" value="1998-05-15">
+<label>Person 2 Name</label><input id="name2" value="Priya">
+<label>Person 2 Date of Birth</label><input id="dob2" type="date" value="2001-09-20">
+</div>
+<div class="result"><small>Compatibility</small><b id="score">-</b>
+<table>
+<tr><td>Age Difference</td><td id="ageDiff">-</td></tr>
+<tr><td>Who is Older</td><td id="older">-</td></tr>
+<tr><td id="p1Label">Person 1 Age</td><td id="age1">-</td></tr>
+<tr><td id="p2Label">Person 2 Age</td><td id="age2">-</td></tr>
+<tr><td>Life Path Numbers</td><td id="lifePath">-</td></tr>
+<tr><td>Name Numbers</td><td id="nameNum">-</td></tr>
+<tr><td>Lucky Number Together</td><td id="lucky">-</td></tr>
+<tr><td>Verdict</td><td id="verdict">-</td></tr>
+</table></div></div></div>
+<h2>Numerology Note</h2>
+<p>Life path number is sum of birth date digits reduced to single digit. Name number uses Pythagorean chart A=1, B=2 pattern. This is entertainment only, not scientific relationship prediction.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function reduceNum(n){
+ while(n>9)n=String(n).split('').reduce((a,b)=>a+ +b,0);
+ return n;
+}
+function lifePath(dateStr){
+ return reduceNum(dateStr.replace(/-/g,'').split('').reduce((a,b)=>a+ +b,0));
+}
+function nameNumber(name){
+ const map={a:1,j:1,s:1,b:2,k:2,t:2,c:3,l:3,u:3,d:4,m:4,v:4,e:5,n:5,w:5,f:6,o:6,x:6,g:7,p:7,y:7,h:8,q:8,z:8,i:9,r:9};
+ const sum=name.toLowerCase().split('').reduce((a,ch)=>a+(map[ch]||0),0);
+ return sum?reduceNum(sum):0;
+}
+function age(dob){
+ const now=new Date(),d=new Date(dob);
+ let y=now.getFullYear()-d.getFullYear(),m=now.getMonth()-d.getMonth(),day=now.getDate()-d.getDate();
+ if(day<0)m--;if(m<0){y--;m+=12;}
+ return y+' Years '+m+' Months';
+}
+function calc(){
+ const d1=new Date($('dob1').value),d2=new Date($('dob2').value);
+ if(isNaN(d1)||isNaN(d2))return;
+ const diffMs=Math.abs(d1-d2);
+ const diffDays=Math.floor(diffMs/86400000);
+ const years=Math.floor(diffDays/365.25);
+ const months=Math.floor((diffDays-years*365.25)/30.44);
+ const days=Math.round(diffDays-years*365.25-months*30.44);
+ $('ageDiff').textContent=years+' Years '+months+' Months '+days+' Days';
+ $('older').textContent=d1<d2?$('name1').value:d2<d1?$('name2').value:'Same Age';
+ $('p1Label').textContent=$('name1').value+' Age';$('age1').textContent=age($('dob1').value);
+ $('p2Label').textContent=$('name2').value+' Age';$('age2').textContent=age($('dob2').value);
+ const lp1=lifePath($('dob1').value),lp2=lifePath($('dob2').value);
+ const nn1=nameNumber($('name1').value),nn2=nameNumber($('name2').value);
+ $('lifePath').textContent=lp1+' & '+lp2;
+ $('nameNum').textContent=nn1+' & '+nn2;
+ $('lucky').textContent=reduceNum(lp1+lp2+nn1+nn2);
+ // Deterministic fun score from numbers, not random
+ let score=100-Math.abs(lp1-lp2)*6-Math.abs(nn1-nn2)*4;
+ if(lp1===lp2)score+=5;
+ if((lp1+lp2)%2===0)score+=3;
+ score=Math.max(45,Math.min(98,score));
+ $('score').textContent=score+'%';
+ $('verdict').textContent=score>=85?'Excellent Match ❤️':score>=70?'Good Match':score>=60?'Average, Understanding Needed':'Challenging Match';
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));calc();
+</script></body></html>
